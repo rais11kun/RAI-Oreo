@@ -24,6 +24,37 @@
         android:name="com.example.rai_oreo.fragment.ProfilFragment"
         android:label="ProfilFragment" />
 
+    <!-- Tahap 2: 6 layar sederhana hasil migrasi Activity -> Fragment (tanpa argumen) -->
+    <fragment
+        android:id="@+id/bantuanFragment"
+        android:name="com.example.rai_oreo.screen.BantuanFragment"
+        android:label="BantuanFragment" />
+
+    <fragment
+        android:id="@+id/pengaturanFragment"
+        android:name="com.example.rai_oreo.screen.PengaturanFragment"
+        android:label="PengaturanFragment" />
+
+    <fragment
+        android:id="@+id/editProfilFragment"
+        android:name="com.example.rai_oreo.screen.EditProfilFragment"
+        android:label="EditProfilFragment" />
+
+    <fragment
+        android:id="@+id/ubahPasswordFragment"
+        android:name="com.example.rai_oreo.screen.UbahPasswordFragment"
+        android:label="UbahPasswordFragment" />
+
+    <fragment
+        android:id="@+id/notifikasiFragment"
+        android:name="com.example.rai_oreo.screen.NotifikasiFragment"
+        android:label="NotifikasiFragment" />
+
+    <fragment
+        android:id="@+id/kartuQrFragment"
+        android:name="com.example.rai_oreo.screen.KartuQrFragment"
+        android:label="KartuQrFragment" />
+
     <action
         android:id="@+id/action_global_home"
         app:destination="@id/tab_home"

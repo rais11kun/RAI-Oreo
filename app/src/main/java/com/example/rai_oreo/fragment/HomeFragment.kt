@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rai_oreo.MainActivity
 import com.example.rai_oreo.R
@@ -21,7 +22,6 @@ import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.FragmentHomeBinding
 import com.example.rai_oreo.screen.DetailLayananActivity
 import com.example.rai_oreo.screen.DetailPesananActivity
-import com.example.rai_oreo.screen.NotifikasiActivity
 import com.example.rai_oreo.screen.ScanQrActivity
 import com.example.rai_oreo.util.Badge
 
@@ -40,7 +40,7 @@ class HomeFragment : Fragment() {
         binding.tvNama.text = "${user?.nama?.substringBefore(" ") ?: "Pelanggan"}!"
 
         binding.ivNotif.setOnClickListener {
-            startActivity(Intent(requireContext(), NotifikasiActivity::class.java))
+            findNavController().navigate(R.id.notifikasiFragment)
         }
         binding.ivScan.setOnClickListener {
             startActivity(Intent(requireContext(), ScanQrActivity::class.java))

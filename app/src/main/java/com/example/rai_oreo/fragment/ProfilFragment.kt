@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.rai_oreo.LoginActivity
@@ -22,15 +23,9 @@ import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.databinding.FragmentProfilBinding
 import com.example.rai_oreo.screen.AlamatActivity
 import com.example.rai_oreo.screen.AntrianActivity
-import com.example.rai_oreo.screen.BantuanActivity
 import com.example.rai_oreo.screen.DashboardPemilikActivity
-import com.example.rai_oreo.screen.EditProfilActivity
-import com.example.rai_oreo.screen.KartuQrActivity
 import com.example.rai_oreo.screen.KelolaLayananActivity
 import com.example.rai_oreo.screen.LaporanActivity
-import com.example.rai_oreo.screen.NotifikasiActivity
-import com.example.rai_oreo.screen.PengaturanActivity
-import com.example.rai_oreo.screen.UbahPasswordActivity
 
 class ProfilFragment : Fragment() {
 
@@ -45,7 +40,7 @@ class ProfilFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.rvMenu.layoutManager = LinearLayoutManager(requireContext())
 
-        binding.ivEdit.setOnClickListener { buka(EditProfilActivity::class.java) }
+        binding.ivEdit.setOnClickListener { findNavController().navigate(R.id.editProfilFragment) }
         binding.btnKeluar.setOnClickListener { konfirmasiKeluar() }
     }
 
@@ -110,13 +105,13 @@ class ProfilFragment : Fragment() {
 
     private fun jalankan(aksi: String) {
         when (aksi) {
-            "edit" -> buka(EditProfilActivity::class.java)
+            "edit" -> findNavController().navigate(R.id.editProfilFragment)
             "alamat" -> buka(AlamatActivity::class.java)
-            "password" -> buka(UbahPasswordActivity::class.java)
-            "qr" -> buka(KartuQrActivity::class.java)
-            "notif" -> buka(NotifikasiActivity::class.java)
-            "pengaturan" -> buka(PengaturanActivity::class.java)
-            "bantuan" -> buka(BantuanActivity::class.java)
+            "password" -> findNavController().navigate(R.id.ubahPasswordFragment)
+            "qr" -> findNavController().navigate(R.id.kartuQrFragment)
+            "notif" -> findNavController().navigate(R.id.notifikasiFragment)
+            "pengaturan" -> findNavController().navigate(R.id.pengaturanFragment)
+            "bantuan" -> findNavController().navigate(R.id.bantuanFragment)
             "antrian" -> buka(AntrianActivity::class.java)
             "layanan" -> buka(KelolaLayananActivity::class.java)
             "dashboard" -> buka(DashboardPemilikActivity::class.java)
