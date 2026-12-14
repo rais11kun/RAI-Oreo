@@ -52,7 +52,8 @@
         <activity
             android:name=".MainActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity android:name=".screen.DetailLayananActivity" android:exported="false" />
         <activity android:name=".screen.FormPemesananActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

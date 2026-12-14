@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/tab_home">
+
+    <fragment
+        android:id="@+id/tab_home"
+        android:name="com.example.rai_oreo.fragment.HomeFragment"
+        android:label="HomeFragment" />
+
+    <fragment
+        android:id="@+id/tab_katalog"
+        android:name="com.example.rai_oreo.fragment.KatalogFragment"
+        android:label="KatalogFragment" />
+
+    <fragment
+        android:id="@+id/tab_pesanan"
+        android:name="com.example.rai_oreo.fragment.PesananFragment"
+        android:label="PesananFragment" />
+
+    <fragment
+        android:id="@+id/tab_profil"
+        android:name="com.example.rai_oreo.fragment.ProfilFragment"
+        android:label="ProfilFragment" />
+
+    <action
+        android:id="@+id/action_global_home"
+        app:destination="@id/tab_home"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+
+</navigation>
