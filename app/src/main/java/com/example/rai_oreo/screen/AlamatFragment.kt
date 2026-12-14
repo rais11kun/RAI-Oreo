@@ -5,11 +5,14 @@ package com.example.rai_oreo.screen
 
 import android.os.Bundle
 import android.text.InputType
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.rai_oreo.adapter.AlamatAdapter
@@ -17,17 +20,25 @@ import com.example.rai_oreo.data.Address
 import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.databinding.ActivityAlamatBinding
 
-class AlamatActivity : AppCompatActivity() {
+class AlamatFragment : Fragment() {
 
-    private lateinit var binding: ActivityAlamatBinding
+    private var _binding: ActivityAlamatBinding? = null
+    private val binding get() = _binding!!
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityAlamatBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityAlamatBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        binding.toolbar.setNavigationOnClickListener { finish() }
-        binding.rvAlamat.layoutManager = LinearLayoutManager(this)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.rvAlamat.layoutManager = LinearLayoutManager(requireContext())
         binding.btnTambah.setOnClickListener { dialogTambah() }
     }
 
@@ -54,13 +65,13 @@ class AlamatActivity : AppCompatActivity() {
     }
 
     private fun dialogTambah() {
-        val isian = LinearLayout(this).apply {
+        val isian = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 24, 48, 0)
         }
 
         fun tambahField(hint: String, tipe: Int = InputType.TYPE_CLASS_TEXT): EditText {
-            val field = EditText(this).apply {
+            val field = EditText(requireContext()).apply {
                 this.hint = hint
                 inputType = tipe
                 setSingleLine(true)
@@ -74,14 +85,14 @@ class AlamatActivity : AppCompatActivity() {
         val telepon = tambahField("Nomor telepon", InputType.TYPE_CLASS_PHONE)
         val detail = tambahField("Alamat lengkap")
 
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Tambah alamat")
             .setView(isian)
             .setNegativeButton("Batal", null)
             .setPositiveButton("Simpan") { _, _ ->
                 val isiDetail = detail.text?.toString().orEmpty().trim()
                 if (isiDetail.isEmpty()) {
-                    Toast.makeText(this, "Alamat lengkap wajib diisi", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Alamat lengkap wajib diisi", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 SimperRepository.addAddress(
@@ -93,5 +104,10 @@ class AlamatActivity : AppCompatActivity() {
                 muat()
             }
             .show()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

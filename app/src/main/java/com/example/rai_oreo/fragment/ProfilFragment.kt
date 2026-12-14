@@ -21,11 +21,6 @@ import com.example.rai_oreo.data.Prefs
 import com.example.rai_oreo.data.Role
 import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.databinding.FragmentProfilBinding
-import com.example.rai_oreo.screen.AlamatActivity
-import com.example.rai_oreo.screen.AntrianActivity
-import com.example.rai_oreo.screen.DashboardPemilikActivity
-import com.example.rai_oreo.screen.KelolaLayananActivity
-import com.example.rai_oreo.screen.LaporanActivity
 
 class ProfilFragment : Fragment() {
 
@@ -106,21 +101,17 @@ class ProfilFragment : Fragment() {
     private fun jalankan(aksi: String) {
         when (aksi) {
             "edit" -> findNavController().navigate(R.id.editProfilFragment)
-            "alamat" -> buka(AlamatActivity::class.java)
+            "alamat" -> findNavController().navigate(R.id.alamatFragment)
             "password" -> findNavController().navigate(R.id.ubahPasswordFragment)
             "qr" -> findNavController().navigate(R.id.kartuQrFragment)
             "notif" -> findNavController().navigate(R.id.notifikasiFragment)
             "pengaturan" -> findNavController().navigate(R.id.pengaturanFragment)
             "bantuan" -> findNavController().navigate(R.id.bantuanFragment)
-            "antrian" -> buka(AntrianActivity::class.java)
-            "layanan" -> buka(KelolaLayananActivity::class.java)
-            "dashboard" -> buka(DashboardPemilikActivity::class.java)
-            "laporan" -> buka(LaporanActivity::class.java)
+            "antrian" -> findNavController().navigate(R.id.antrianFragment)
+            "layanan" -> findNavController().navigate(R.id.kelolaLayananFragment)
+            "dashboard" -> findNavController().navigate(R.id.dashboardPemilikFragment)
+            "laporan" -> findNavController().navigate(R.id.laporanFragment)
         }
-    }
-
-    private fun buka(kelas: Class<*>) {
-        startActivity(Intent(requireContext(), kelas))
     }
 
     private fun konfirmasiKeluar() {

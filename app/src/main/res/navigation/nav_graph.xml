@@ -7,7 +7,12 @@
     <fragment
         android:id="@+id/tab_home"
         android:name="com.example.rai_oreo.fragment.HomeFragment"
-        android:label="HomeFragment" />
+        android:label="HomeFragment">
+
+        <action
+            android:id="@+id/action_tab_home_to_notifikasiFragment"
+            app:destination="@id/notifikasiFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/tab_katalog"
@@ -22,18 +27,48 @@
     <fragment
         android:id="@+id/tab_profil"
         android:name="com.example.rai_oreo.fragment.ProfilFragment"
-        android:label="ProfilFragment" />
+        android:label="ProfilFragment">
 
-    <!-- Tahap 2: 6 layar sederhana hasil migrasi Activity -> Fragment (tanpa argumen) -->
+        <action
+            android:id="@+id/action_tab_profil_to_editProfilFragment"
+            app:destination="@id/editProfilFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_alamatFragment"
+            app:destination="@id/alamatFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_ubahPasswordFragment"
+            app:destination="@id/ubahPasswordFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_kartuQrFragment"
+            app:destination="@id/kartuQrFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_notifikasiFragment"
+            app:destination="@id/notifikasiFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_pengaturanFragment"
+            app:destination="@id/pengaturanFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_bantuanFragment"
+            app:destination="@id/bantuanFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_antrianFragment"
+            app:destination="@id/antrianFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_kelolaLayananFragment"
+            app:destination="@id/kelolaLayananFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_dashboardPemilikFragment"
+            app:destination="@id/dashboardPemilikFragment" />
+        <action
+            android:id="@+id/action_tab_profil_to_laporanFragment"
+            app:destination="@id/laporanFragment" />
+    </fragment>
+
+    <!-- Tahap 2: 6 layar sederhana -->
     <fragment
         android:id="@+id/bantuanFragment"
         android:name="com.example.rai_oreo.screen.BantuanFragment"
         android:label="BantuanFragment" />
-
-    <fragment
-        android:id="@+id/pengaturanFragment"
-        android:name="com.example.rai_oreo.screen.PengaturanFragment"
-        android:label="PengaturanFragment" />
 
     <fragment
         android:id="@+id/editProfilFragment"
@@ -46,14 +81,74 @@
         android:label="UbahPasswordFragment" />
 
     <fragment
+        android:id="@+id/kartuQrFragment"
+        android:name="com.example.rai_oreo.screen.KartuQrFragment"
+        android:label="KartuQrFragment">
+
+        <action
+            android:id="@+id/action_kartuQrFragment_to_bantuanFragment"
+            app:destination="@id/bantuanFragment" />
+    </fragment>
+
+    <fragment
         android:id="@+id/notifikasiFragment"
         android:name="com.example.rai_oreo.screen.NotifikasiFragment"
         android:label="NotifikasiFragment" />
 
     <fragment
-        android:id="@+id/kartuQrFragment"
-        android:name="com.example.rai_oreo.screen.KartuQrFragment"
-        android:label="KartuQrFragment" />
+        android:id="@+id/pengaturanFragment"
+        android:name="com.example.rai_oreo.screen.PengaturanFragment"
+        android:label="PengaturanFragment" />
+
+    <!-- Tahap 3: 6 layar daftar & data -->
+    <fragment
+        android:id="@+id/alamatFragment"
+        android:name="com.example.rai_oreo.screen.AlamatFragment"
+        android:label="AlamatFragment" />
+
+    <fragment
+        android:id="@+id/antrianFragment"
+        android:name="com.example.rai_oreo.screen.AntrianFragment"
+        android:label="AntrianFragment" />
+
+    <fragment
+        android:id="@+id/kelolaLayananFragment"
+        android:name="com.example.rai_oreo.screen.KelolaLayananFragment"
+        android:label="KelolaLayananFragment">
+
+        <action
+            android:id="@+id/action_kelolaLayananFragment_to_formLayananFragment"
+            app:destination="@id/formLayananFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/formLayananFragment"
+        android:name="com.example.rai_oreo.screen.FormLayananFragment"
+        android:label="FormLayananFragment">
+
+        <argument
+            android:name="serviceId"
+            app:argType="integer"
+            android:defaultValue="0" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/dashboardPemilikFragment"
+        android:name="com.example.rai_oreo.screen.DashboardPemilikFragment"
+        android:label="DashboardPemilikFragment">
+
+        <action
+            android:id="@+id/action_dashboardPemilikFragment_to_laporanFragment"
+            app:destination="@id/laporanFragment" />
+        <action
+            android:id="@+id/action_dashboardPemilikFragment_to_antrianFragment"
+            app:destination="@id/antrianFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/laporanFragment"
+        android:name="com.example.rai_oreo.screen.LaporanFragment"
+        android:label="LaporanFragment" />
 
     <action
         android:id="@+id/action_global_home"

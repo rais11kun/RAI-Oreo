@@ -4,8 +4,12 @@
 package com.example.rai_oreo.screen
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
-import androidx.appcompat.app.AppCompatActivity
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rai_oreo.R
 import com.example.rai_oreo.adapter.LaporanAdapter
@@ -14,16 +18,24 @@ import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.ActivityLaporanBinding
 
-class LaporanActivity : AppCompatActivity() {
+class LaporanFragment : Fragment() {
 
-    private lateinit var binding: ActivityLaporanBinding
+    private var _binding: ActivityLaporanBinding? = null
+    private val binding get() = _binding!!
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityLaporanBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityLaporanBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        binding.toolbar.setNavigationOnClickListener { finish() }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.toolbar.setOnMenuItemClickListener { item: MenuItem ->
             if (item.itemId == R.id.menu_share) {
                 bagikan()
@@ -33,7 +45,7 @@ class LaporanActivity : AppCompatActivity() {
             }
         }
 
-        binding.rvLaporan.layoutManager = LinearLayoutManager(this)
+        binding.rvLaporan.layoutManager = LinearLayoutManager(requireContext())
         binding.spPeriode.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
                 muat()
@@ -63,5 +75,10 @@ class LaporanActivity : AppCompatActivity() {
             )
         }
         startActivity(android.content.Intent.createChooser(kirim, "Bagikan laporan"))
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

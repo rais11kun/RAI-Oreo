@@ -5,24 +5,36 @@ package com.example.rai_oreo.screen
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
-import androidx.appcompat.app.AppCompatActivity
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.example.rai_oreo.R
 import com.example.rai_oreo.data.OrderStatus
 import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.ActivityDashboardPemilikBinding
 
-class DashboardPemilikActivity : AppCompatActivity() {
+class DashboardPemilikFragment : Fragment() {
 
-    private lateinit var binding: ActivityDashboardPemilikBinding
+    private var _binding: ActivityDashboardPemilikBinding? = null
+    private val binding get() = _binding!!
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityDashboardPemilikBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityDashboardPemilikBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        binding.toolbar.setNavigationOnClickListener { finish() }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.toolbar.setOnMenuItemClickListener { item: MenuItem ->
             if (item.itemId == R.id.menu_share) {
                 bagikan()
@@ -61,8 +73,8 @@ class DashboardPemilikActivity : AppCompatActivity() {
             bar[index].progress = ((data?.second ?: 0) * 100) / tertinggi
         }
 
-        binding.btnLaporan.setOnClickListener { startActivity(Intent(this, LaporanActivity::class.java)) }
-        binding.btnAntrian.setOnClickListener { startActivity(Intent(this, AntrianActivity::class.java)) }
+        binding.btnLaporan.setOnClickListener { findNavController().navigate(R.id.laporanFragment) }
+        binding.btnAntrian.setOnClickListener { findNavController().navigate(R.id.antrianFragment) }
     }
 
     private fun bagikan() {
@@ -71,5 +83,10 @@ class DashboardPemilikActivity : AppCompatActivity() {
             putExtra(Intent.EXTRA_TEXT, "Ringkasan SIMPER-NRA: ${binding.tvPendapatan.text} dari ${binding.tvTotalPesanan.text} pesanan.")
         }
         startActivity(Intent.createChooser(kirim, "Bagikan ringkasan"))
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

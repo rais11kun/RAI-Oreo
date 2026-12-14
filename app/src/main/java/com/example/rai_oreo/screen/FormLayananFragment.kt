@@ -9,10 +9,14 @@
 package com.example.rai_oreo.screen
 
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.example.rai_oreo.R
 import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.data.remote.RemoteMapper
@@ -20,23 +24,30 @@ import com.example.rai_oreo.data.remote.RemoteRepository
 import com.example.rai_oreo.databinding.ActivityFormLayananBinding
 import kotlinx.coroutines.launch
 
-class FormLayananActivity : AppCompatActivity() {
+class FormLayananFragment : Fragment() {
 
-    private lateinit var binding: ActivityFormLayananBinding
+    private var _binding: ActivityFormLayananBinding? = null
+    private val binding get() = _binding!!
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityFormLayananBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        binding = ActivityFormLayananBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener {
-            finish()
+            findNavController().navigateUp()
         }
 
         // Modul 2: AutoCompleteTextView untuk kategori layanan.
         val kategoriAdapter = ArrayAdapter(
-            this,
+            requireContext(),
             android.R.layout.simple_dropdown_item_1line,
             resources.getStringArray(R.array.kategori_layanan)
         )
@@ -63,7 +74,7 @@ class FormLayananActivity : AppCompatActivity() {
         }
 
         // Modul 3: Mengambil data layanan melalui Intent.
-        val serviceId = intent.getIntExtra("serviceId", 0)
+        val serviceId = arguments?.getInt("serviceId", 0) ?: 0
 
         val existing = if (serviceId != 0) {
             SimperRepository.serviceById(serviceId)
@@ -140,7 +151,7 @@ class FormLayananActivity : AppCompatActivity() {
             // Simpan atau perbarui data ke Supabase.
             binding.btnSimpan.isEnabled = false
 
-            lifecycleScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
 
                 val idRemote = existing?.let {
                     RemoteMapper.idLayananRemote(it.id)
@@ -179,7 +190,7 @@ class FormLayananActivity : AppCompatActivity() {
                     .onSuccess {
 
                         Toast.makeText(
-                            this@FormLayananActivity,
+                            requireContext(),
                             if (idRemote == null) {
                                 "Layanan ditambahkan ke server"
                             } else {
@@ -188,14 +199,14 @@ class FormLayananActivity : AppCompatActivity() {
                             Toast.LENGTH_SHORT
                         ).show()
 
-                        finish()
+                        findNavController().navigateUp()
                     }
                     .onFailure { error ->
 
                         binding.btnSimpan.isEnabled = true
 
                         Toast.makeText(
-                            this@FormLayananActivity,
+                            requireContext(),
                             "Gagal menyimpan ke server: ${error.message}",
                             Toast.LENGTH_LONG
                         ).show()
@@ -229,7 +240,7 @@ class FormLayananActivity : AppCompatActivity() {
             )
 
             Toast.makeText(
-                this,
+                requireContext(),
                 "Layanan ditambahkan",
                 Toast.LENGTH_SHORT
             ).show()
@@ -248,12 +259,17 @@ class FormLayananActivity : AppCompatActivity() {
             )
 
             Toast.makeText(
-                this,
+                requireContext(),
                 "Layanan diperbarui",
                 Toast.LENGTH_SHORT
             ).show()
         }
 
-        finish()
+        findNavController().navigateUp()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

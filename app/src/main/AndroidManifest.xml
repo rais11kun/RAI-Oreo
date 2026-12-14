@@ -59,26 +59,14 @@
         <activity android:name=".screen.FormPemesananActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".screen.PesananSuksesActivity" android:exported="false" />
         <activity android:name=".screen.DetailPesananActivity" android:exported="false" />
-        <activity android:name=".screen.NotifikasiActivity" android:exported="false" />
-
-        <activity android:name=".screen.EditProfilActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".screen.AlamatActivity" android:exported="false" />
-        <activity android:name=".screen.UbahPasswordActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".screen.PengaturanActivity" android:exported="false" />
         <activity android:name=".screen.BantuanActivity" android:exported="false" />
-        <activity android:name=".screen.KartuQrActivity" android:exported="false" />
         <activity
             android:name=".screen.ScanQrActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <activity android:name=".screen.AntrianActivity" android:exported="false" />
         <activity android:name=".screen.DetailAntrianActivity" android:exported="false" />
-        <activity android:name=".screen.KelolaLayananActivity" android:exported="false" />
-        <activity android:name=".screen.FormLayananActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
-        <activity android:name=".screen.DashboardPemilikActivity" android:exported="false" />
-        <activity android:name=".screen.LaporanActivity" android:exported="false" />
     </application>
 
 </manifest>
