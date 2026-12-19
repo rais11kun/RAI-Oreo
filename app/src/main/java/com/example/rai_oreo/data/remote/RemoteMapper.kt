@@ -42,12 +42,7 @@ object RemoteMapper {
         bahan = dto.bahan.orEmpty().ifEmpty { listOf("Flexi 440 gr") },
         finishing = dto.finishing.orEmpty().ifEmpty { listOf("Mata Ayam") },
         gambar = gambarUntuk(dto.kategori, dto.nama),
-        contoh = listOf(
-            R.drawable.contoh_banner_1,
-            R.drawable.contoh_banner_2,
-            R.drawable.contoh_banner_3,
-            R.drawable.contoh_banner_4,
-        ),
+        contoh = contohUntuk(dto.kategori, dto.nama),
         populer = false,
         aktif = dto.aktif,
     )
@@ -173,4 +168,83 @@ object RemoteMapper {
             else -> R.drawable.produk_banner
         }
     }
+    /** Contoh galeri: gambar layanan itu sendiri + 3 variasi dari drawable yang sudah ada. */
+    private fun contohUntuk(kategori: String, nama: String): List<Int> {
+        val utama = gambarUntuk(kategori, nama)
+        return when (utama) {
+            R.drawable.produk_spanduk -> listOf(
+                R.drawable.produk_spanduk,
+                R.drawable.produk_banner,
+                R.drawable.produk_rollbanner,
+                R.drawable.contoh_banner_2,
+            )
+            R.drawable.produk_stiker -> listOf(
+                R.drawable.produk_stiker,
+                R.drawable.produk_idcard,
+                R.drawable.produk_kemasan,
+                R.drawable.produk_merchandise,
+            )
+            R.drawable.produk_idcard -> listOf(
+                R.drawable.produk_idcard,
+                R.drawable.produk_stiker,
+                R.drawable.produk_kemasan,
+                R.drawable.produk_nota,
+            )
+            R.drawable.produk_nota -> listOf(
+                R.drawable.produk_nota,
+                R.drawable.produk_stiker,
+                R.drawable.produk_kemasan,
+                R.drawable.produk_undangan,
+            )
+            R.drawable.produk_undangan -> listOf(
+                R.drawable.produk_undangan,
+                R.drawable.produk_nota,
+                R.drawable.produk_stiker,
+                R.drawable.produk_kemasan,
+            )
+            R.drawable.produk_kemasan -> listOf(
+                R.drawable.produk_kemasan,
+                R.drawable.produk_stiker,
+                R.drawable.produk_idcard,
+                R.drawable.produk_nota,
+            )
+            R.drawable.produk_merchandise -> listOf(
+                R.drawable.produk_merchandise,
+                R.drawable.produk_stiker,
+                R.drawable.produk_kemasan,
+                R.drawable.produk_idcard,
+            )
+            R.drawable.produk_rollbanner -> listOf(
+                R.drawable.produk_rollbanner,
+                R.drawable.produk_banner,
+                R.drawable.produk_spanduk,
+                R.drawable.produk_neonbox,
+            )
+            R.drawable.produk_neonbox -> listOf(
+                R.drawable.produk_neonbox,
+                R.drawable.produk_idcard,
+                R.drawable.produk_rollbanner,
+                R.drawable.produk_banner,
+            )
+            R.drawable.produk_gantungan -> listOf(
+                R.drawable.produk_gantungan,
+                R.drawable.produk_idcard,
+                R.drawable.produk_stiker,
+                R.drawable.produk_merchandise,
+            )
+            R.drawable.produk_stempel -> listOf(
+                R.drawable.produk_stempel,
+                R.drawable.produk_nota,
+                R.drawable.produk_idcard,
+                R.drawable.produk_undangan,
+            )
+            else -> listOf(
+                R.drawable.produk_banner,
+                R.drawable.produk_spanduk,
+                R.drawable.produk_rollbanner,
+                R.drawable.contoh_banner_1,
+            )
+        }
+    }
+
 }
