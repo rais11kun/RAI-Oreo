@@ -8,87 +8,77 @@
     android:layout_margin="7dp"
     android:clickable="false"
     android:focusable="false"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/border"
+    app:strokeWidth="1dp"
     tools:ignore="HardcodedText">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="wrap_content">
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="112dp">
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivGambar"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="Produk"
+            android:scaleType="centerCrop"
+            android:src="@drawable/produk_banner"
+            app:layout_constraintBottom_toTopOf="@id/areaTeks"
+            app:layout_constraintDimensionRatio="4:3"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.ImageTop" />
 
-            <ImageView
-                android:id="@+id/ivGambar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="Produk"
-                android:scaleType="centerCrop"
-                android:src="@drawable/produk_banner" />
-
-            <TextView
-                android:id="@+id/tvPopuler"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
-                android:layout_margin="8dp"
-                android:background="@drawable/bg_pill_solid_orange"
-                android:paddingStart="9dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="9dp"
-                android:paddingBottom="3dp"
-                android:text="Populer"
-                android:textColor="@color/white"
-                android:textSize="9sp" />
-        </FrameLayout>
+        <TextView
+            android:id="@+id/tvPopuler"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_pill_solid_orange"
+            android:paddingStart="9dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="3dp"
+            android:text="Populer"
+            android:textColor="@color/white"
+            android:textSize="9sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/areaTeks"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="10dp">
+            android:orientation="vertical"
+            android:padding="12dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivGambar">
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvNama"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="Banner"
+                android:textAppearance="@style/TextApp.BodyStrong" />
 
-                <TextView
-                    android:id="@+id/tvNama"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Banner"
-                    android:textAppearance="@style/TextApp.BodyStrong"
-                    android:textSize="13sp"
-                    android:textColor="@color/navy800"
-                    android:fontFamily="@font/poppins_semibold" />
-
-                <TextView
-                    android:id="@+id/tvHarga"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Mulai Rp 20.000 / m²"
-                    android:textAppearance="@style/TextApp.PriceSmall" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:contentDescription="Buka"
-                android:src="@drawable/ic_chevron_right"
-                app:tint="@color/muted" />
+            <TextView
+                android:id="@+id/tvHarga"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Mulai Rp 20.000 / m²"
+                android:textAppearance="@style/TextApp.PriceSmall" />
         </LinearLayout>
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </com.google.android.material.card.MaterialCardView>

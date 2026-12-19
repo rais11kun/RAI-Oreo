@@ -194,13 +194,14 @@
                         android:orientation="horizontal"
                         android:padding="12dp">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/ivLayanan"
-                            android:layout_width="74dp"
-                            android:layout_height="74dp"
+                            android:layout_width="96dp"
+                            android:layout_height="72dp"
                             android:contentDescription="Layanan"
                             android:scaleType="centerCrop"
-                            android:src="@drawable/produk_banner" />
+                            android:src="@drawable/produk_banner"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Image12" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -706,13 +707,14 @@
                         android:orientation="horizontal"
                         android:padding="12dp">
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/ivKonfirmasiLayanan"
-                            android:layout_width="86dp"
-                            android:layout_height="86dp"
+                            android:layout_width="104dp"
+                            android:layout_height="78dp"
                             android:contentDescription="Layanan"
                             android:scaleType="centerCrop"
-                            android:src="@drawable/produk_banner" />
+                            android:src="@drawable/produk_banner"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Image12" />
 
                         <LinearLayout
                             android:layout_width="0dp"

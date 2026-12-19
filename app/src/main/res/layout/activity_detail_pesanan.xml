@@ -211,6 +211,26 @@
                         android:text="Detail Pesanan"
                         android:textAppearance="@style/TextApp.H3" />
 
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/ivGambar"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:contentDescription="Produk"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/produk_banner"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintDimensionRatio="4:3"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Image12" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
                     <TextView
                         android:id="@+id/tvDetail"
                         android:layout_width="match_parent"

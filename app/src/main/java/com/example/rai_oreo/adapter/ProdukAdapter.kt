@@ -37,7 +37,7 @@ class ProdukAdapter(
 
         if (horizontal) {
             val density = b.root.resources.displayMetrics.density
-            b.root.layoutParams = b.root.layoutParams.apply { width = (140 * density).toInt() }
+            b.root.layoutParams = b.root.layoutParams.apply { width = (168 * density).toInt() }
         }
 
         b.root.setOnClickListener { onClick(service) }
