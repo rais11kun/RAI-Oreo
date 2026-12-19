@@ -1,24 +1,27 @@
 /**
- * Penerapan praktikum: Modul 2 (komponen, Spinner, onClick), Modul 3 (Intent, Dialog),
+ * Penerapan praktikum: Modul 2 (komponen, Spinner, onClick), Modul 3 (argumen, Dialog),
  * Modul 11 (indikator langkah + alur pager manual tiga halaman),
  * Modul 10 (activity result untuk memilih berkas).
  */
 package com.example.rai_oreo.screen
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.rai_oreo.R
 import com.example.rai_oreo.data.OrderDraft
@@ -32,9 +35,11 @@ import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.ActivityFormPemesananBinding
 import kotlinx.coroutines.launch
 
-class FormPemesananActivity : AppCompatActivity() {
+class FormPemesananFragment : Fragment() {
 
-    private lateinit var binding: ActivityFormPemesananBinding
+    private var _binding: ActivityFormPemesananBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var service: Service
 
     private var langkah = 0
@@ -45,34 +50,42 @@ class FormPemesananActivity : AppCompatActivity() {
             if (uri != null) {
                 OrderDraft.desainNama = ambilNama(uri)
                 OrderDraft.desainUkuran = "Siap diunggah"
-                tampilkanFile()
+                if (_binding != null) tampilkanFile()
             }
         }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityFormPemesananBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    private val backCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (langkah > 0) {
+                tampilkanLangkah(langkah - 1)
+            } else {
+                findNavController().popBackStack()
+            }
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityFormPemesananBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         service = SimperRepository.serviceById(
-            intent.getIntExtra("serviceId", OrderDraft.serviceId)
+            requireArguments().getInt("serviceId", OrderDraft.serviceId)
         ) ?: run {
-            finish()
+            findNavController().navigateUp()
             return
         }
         if (OrderDraft.serviceId != service.id) OrderDraft.mulai(service)
 
         binding.toolbar.setNavigationOnClickListener { kembali() }
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (langkah > 0) {
-                    tampilkanLangkah(langkah - 1)
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
-                }
-            }
-        })
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
         siapkanRingkasanLayanan()
         siapkanPilihan()
@@ -97,12 +110,12 @@ class FormPemesananActivity : AppCompatActivity() {
     }
 
     private fun siapkanPilihan() {
-        val bahan = ArrayAdapter(this, android.R.layout.simple_spinner_item, service.bahan)
+        val bahan = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, service.bahan)
         bahan.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spBahan.adapter = bahan
         binding.spBahan.setSelection(service.bahan.indexOf(OrderDraft.bahan).coerceAtLeast(0))
 
-        val finishing = ArrayAdapter(this, android.R.layout.simple_spinner_item, service.finishing)
+        val finishing = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, service.finishing)
         finishing.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spFinishing.adapter = finishing
         binding.spFinishing.setSelection(
@@ -194,15 +207,15 @@ class FormPemesananActivity : AppCompatActivity() {
         view.text = if (aktif > nomor - 1) "✓" else nomor.toString()
         view.setTextColor(
             if (sudah || sekarang) {
-                getColor(R.color.white)
+                requireContext().getColor(R.color.white)
             } else {
-                getColor(R.color.muted)
+                requireContext().getColor(R.color.muted)
             }
         )
     }
 
     private fun warnaiLabel(view: android.widget.TextView, aktif: Boolean, sekarang: Boolean) {
-        view.setTextColor(getColor(if (aktif) R.color.navy800 else R.color.muted))
+        view.setTextColor(requireContext().getColor(if (aktif) R.color.navy800 else R.color.muted))
         view.setTypeface(null, if (sekarang) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
     }
 
@@ -303,7 +316,7 @@ class FormPemesananActivity : AppCompatActivity() {
     }
 
     private fun tanyaKonfirmasi() {
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Buat pesanan sekarang?")
             .setMessage("Pesanan akan masuk antrian produksi dan statusnya bisa dipantau di tab Pesanan.")
             .setNegativeButton("Periksa lagi", null)
@@ -320,8 +333,8 @@ class FormPemesananActivity : AppCompatActivity() {
         }
 
         binding.btnLanjut.isEnabled = false
-        lifecycleScope.launch {
-            val email = Prefs.email(this@FormPemesananActivity)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val email = Prefs.email(requireContext())
             val idPengguna = runCatching {
                 RemoteRepository.cariPengguna(email).getOrNull()?.id
             }.getOrNull()
@@ -345,9 +358,9 @@ class FormPemesananActivity : AppCompatActivity() {
                     simpanLokal(hasil.nomor)
                 }
                 .onFailure { error ->
-                    binding.btnLanjut.isEnabled = true
+                    _binding?.btnLanjut?.isEnabled = true
                     Toast.makeText(
-                        this@FormPemesananActivity,
+                        requireContext(),
                         "Gagal menyimpan ke server: ${error.message}",
                         Toast.LENGTH_LONG,
                     ).show()
@@ -370,25 +383,28 @@ class FormPemesananActivity : AppCompatActivity() {
             total = OrderDraft.total,
             nomorOverride = nomorRemote,
         )
-        Toast.makeText(this, "Pesanan ${order.nomor} dibuat", Toast.LENGTH_SHORT).show()
-        startActivity(
-            Intent(this, PesananSuksesActivity::class.java)
-                .putExtra("nomor", order.nomor)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        Toast.makeText(requireContext(), "Pesanan ${order.nomor} dibuat", Toast.LENGTH_SHORT).show()
+        findNavController().navigate(
+            R.id.action_formPemesananFragment_to_pesananSuksesFragment,
+            bundleOf("nomor" to order.nomor)
         )
         OrderDraft.reset()
-        finish()
     }
 
     private fun kembali() {
-        if (langkah > 0) tampilkanLangkah(langkah - 1) else finish()
+        if (langkah > 0) tampilkanLangkah(langkah - 1) else findNavController().navigateUp()
     }
 
     private fun ambilNama(uri: Uri): String {
-        contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+        requireContext().contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
             if (index >= 0 && cursor.moveToFirst()) return cursor.getString(index)
         }
         return uri.lastPathSegment ?: "desain.pdf"
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

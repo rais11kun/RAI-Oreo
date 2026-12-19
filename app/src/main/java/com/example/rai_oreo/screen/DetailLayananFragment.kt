@@ -1,16 +1,20 @@
 /**
- * Penerapan praktikum: Modul 11 (galeri ViewPager2 + indikator titik), Modul 3 (Intent),
+ * Penerapan praktikum: Modul 11 (galeri ViewPager2 + indikator titik), Modul 3 (argumen),
  * Modul 5 (Option Menu), Modul 4 (MaterialCardView spesifikasi).
  */
 package com.example.rai_oreo.screen
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
 import com.example.rai_oreo.R
 import com.example.rai_oreo.adapter.ContohAdapter
@@ -20,26 +24,35 @@ import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.ActivityDetailLayananBinding
 
-class DetailLayananActivity : AppCompatActivity() {
+class DetailLayananFragment : Fragment() {
 
-    private lateinit var binding: ActivityDetailLayananBinding
+    private var _binding: ActivityDetailLayananBinding? = null
+    private val binding get() = _binding!!
+
     private var serviceId = 1
     private var jumlahGaleri = 0
     private val titik = mutableListOf<View>()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityDetailLayananBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityDetailLayananBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        serviceId = intent.getIntExtra("serviceId", 1)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        serviceId = requireArguments().getInt("serviceId", 1)
         val service = SimperRepository.serviceById(serviceId)
         if (service == null) {
-            finish()
+            findNavController().navigateUp()
             return
         }
 
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.toolbar.setOnMenuItemClickListener { item: MenuItem ->
             when (item.itemId) {
                 R.id.menu_share -> {
@@ -54,7 +67,7 @@ class DetailLayananActivity : AppCompatActivity() {
                     true
                 }
                 R.id.menu_help -> {
-                    startActivity(Intent(this, BantuanActivity::class.java))
+                    findNavController().navigate(R.id.action_detailLayananFragment_to_bantuanFragment)
                     true
                 }
                 else -> false
@@ -82,7 +95,7 @@ class DetailLayananActivity : AppCompatActivity() {
 
         binding.rvContoh.adapter = ContohAdapter(service.contoh)
         binding.tvLihatSemua.setOnClickListener {
-            startActivity(Intent(this, BantuanActivity::class.java))
+            findNavController().navigate(R.id.action_detailLayananFragment_to_bantuanFragment)
         }
 
         perbaruiFavorit()
@@ -93,9 +106,9 @@ class DetailLayananActivity : AppCompatActivity() {
 
         binding.btnPesan.setOnClickListener {
             OrderDraft.mulai(service)
-            startActivity(
-                Intent(this, FormPemesananActivity::class.java)
-                    .putExtra("serviceId", service.id)
+            findNavController().navigate(
+                R.id.action_detailLayananFragment_to_formPemesananFragment,
+                bundleOf("serviceId" to service.id)
             )
         }
     }
@@ -107,12 +120,13 @@ class DetailLayananActivity : AppCompatActivity() {
 
         binding.indikatorGaleri.removeAllViews()
         titik.clear()
-        val ukuranAktif = (9 * resources.displayMetrics.density).toInt()
-        val ukuranPasif = (7 * resources.displayMetrics.density).toInt()
-        val jarak = (3 * resources.displayMetrics.density).toInt()
+        val density = resources.displayMetrics.density
+        val ukuranAktif = (9 * density).toInt()
+        val ukuranPasif = (7 * density).toInt()
+        val jarak = (3 * density).toInt()
 
         repeat(jumlahGaleri) {
-            val dot = View(this)
+            val dot = View(requireContext())
             val lp = LinearLayout.LayoutParams(ukuranPasif, ukuranPasif)
             lp.marginStart = jarak
             lp.marginEnd = jarak
@@ -151,8 +165,13 @@ class DetailLayananActivity : AppCompatActivity() {
             if (favorit) R.drawable.ic_heart else R.drawable.ic_heart_outline
         )
         binding.iconFavorit.imageTintList = ContextCompat.getColorStateList(
-            this,
+            requireContext(),
             if (favorit) R.color.red else R.color.muted,
         )
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

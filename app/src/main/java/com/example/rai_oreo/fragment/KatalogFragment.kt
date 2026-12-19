@@ -3,7 +3,6 @@
  */
 package com.example.rai_oreo.fragment
 
-import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -13,7 +12,9 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -22,7 +23,6 @@ import com.example.rai_oreo.adapter.ProdukAdapter
 import com.example.rai_oreo.data.Service
 import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.databinding.FragmentKatalogBinding
-import com.example.rai_oreo.screen.DetailLayananActivity
 
 class KatalogFragment : Fragment() {
 
@@ -118,7 +118,10 @@ class KatalogFragment : Fragment() {
     }
 
     private fun bukaDetail(service: Service) {
-        startActivity(Intent(requireContext(), DetailLayananActivity::class.java).putExtra("serviceId", service.id))
+        findNavController().navigate(
+            R.id.action_tab_katalog_to_detailLayananFragment,
+            bundleOf("serviceId" to service.id)
+        )
     }
 
     override fun onDestroyView() {

@@ -3,13 +3,13 @@
  */
 package com.example.rai_oreo.screen
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.chip.Chip
@@ -69,10 +69,7 @@ class AntrianFragment : Fragment() {
 
         binding.lvAntrian.setOnItemClickListener { _, _, position, _ ->
             val order = binding.lvAntrian.adapter.getItem(position) as Order
-            startActivity(
-                Intent(requireContext(), DetailAntrianActivity::class.java)
-                    .putExtra(DetailPesananActivity.EXTRA_NOMOR, order.nomor)
-            )
+            bukaDetail(order)
         }
     }
 
@@ -89,15 +86,17 @@ class AntrianFragment : Fragment() {
         binding.tvRingkas.text = "$aktif pesanan aktif · ${semua.size} total pesanan"
         binding.lvAntrian.adapter = PesananAdapter(
             daftar = data,
-            onClick = { order ->
-                startActivity(
-                    Intent(requireContext(), DetailAntrianActivity::class.java)
-                        .putExtra(DetailPesananActivity.EXTRA_NOMOR, order.nomor)
-                )
-            },
+            onClick = { order -> bukaDetail(order) },
         )
         binding.emptyAntrian.visibility = if (data.isEmpty()) View.VISIBLE else View.GONE
         binding.lvAntrian.visibility = if (data.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun bukaDetail(order: Order) {
+        findNavController().navigate(
+            R.id.action_antrianFragment_to_detailAntrianFragment,
+            bundleOf("nomor" to order.nomor)
+        )
     }
 
     override fun onDestroyView() {

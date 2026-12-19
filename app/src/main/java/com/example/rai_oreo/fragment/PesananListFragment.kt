@@ -4,15 +4,17 @@
  */
 package com.example.rai_oreo.fragment
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.rai_oreo.R
 import com.example.rai_oreo.adapter.PesananAdapter
 import com.example.rai_oreo.data.Order
 import com.example.rai_oreo.data.OrderStatus
@@ -21,7 +23,6 @@ import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.data.remote.RemoteMapper
 import com.example.rai_oreo.data.remote.RemoteRepository
 import com.example.rai_oreo.databinding.FragmentPesananListBinding
-import com.example.rai_oreo.screen.DetailPesananActivity
 import kotlinx.coroutines.launch
 
 /** Satu halaman daftar pesanan sesuai tab yang dipilih (0 aktif, 1 selesai, 2 dibatalkan). */
@@ -136,9 +137,9 @@ class PesananListFragment : Fragment() {
     }
 
     private fun bukaDetail(order: Order) {
-        startActivity(
-            Intent(requireContext(), DetailPesananActivity::class.java)
-                .putExtra(DetailPesananActivity.EXTRA_NOMOR, order.nomor)
+        findNavController().navigate(
+            R.id.detailPesananFragment,
+            bundleOf("nomor" to order.nomor)
         )
     }
 

@@ -12,12 +12,26 @@
         <action
             android:id="@+id/action_tab_home_to_notifikasiFragment"
             app:destination="@id/notifikasiFragment" />
+        <action
+            android:id="@+id/action_tab_home_to_scanQrFragment"
+            app:destination="@id/scanQrFragment" />
+        <action
+            android:id="@+id/action_tab_home_to_detailLayananFragment"
+            app:destination="@id/detailLayananFragment" />
+        <action
+            android:id="@+id/action_tab_home_to_detailPesananFragment"
+            app:destination="@id/detailPesananFragment" />
     </fragment>
 
     <fragment
         android:id="@+id/tab_katalog"
         android:name="com.example.rai_oreo.fragment.KatalogFragment"
-        android:label="KatalogFragment" />
+        android:label="KatalogFragment">
+
+        <action
+            android:id="@+id/action_tab_katalog_to_detailLayananFragment"
+            app:destination="@id/detailLayananFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/tab_pesanan"
@@ -109,7 +123,12 @@
     <fragment
         android:id="@+id/antrianFragment"
         android:name="com.example.rai_oreo.screen.AntrianFragment"
-        android:label="AntrianFragment" />
+        android:label="AntrianFragment">
+
+        <action
+            android:id="@+id/action_antrianFragment_to_detailAntrianFragment"
+            app:destination="@id/detailAntrianFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/kelolaLayananFragment"
@@ -149,6 +168,94 @@
         android:id="@+id/laporanFragment"
         android:name="com.example.rai_oreo.screen.LaporanFragment"
         android:label="LaporanFragment" />
+
+    <!-- Tahap 4: 6 layar transaksi inti -->
+    <fragment
+        android:id="@+id/detailLayananFragment"
+        android:name="com.example.rai_oreo.screen.DetailLayananFragment"
+        android:label="DetailLayananFragment">
+
+        <argument
+            android:name="serviceId"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <action
+            android:id="@+id/action_detailLayananFragment_to_formPemesananFragment"
+            app:destination="@id/formPemesananFragment" />
+        <action
+            android:id="@+id/action_detailLayananFragment_to_bantuanFragment"
+            app:destination="@id/bantuanFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/formPemesananFragment"
+        android:name="com.example.rai_oreo.screen.FormPemesananFragment"
+        android:label="FormPemesananFragment">
+
+        <argument
+            android:name="serviceId"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <action
+            android:id="@+id/action_formPemesananFragment_to_pesananSuksesFragment"
+            app:destination="@id/pesananSuksesFragment"
+            app:popUpTo="@id/formPemesananFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/pesananSuksesFragment"
+        android:name="com.example.rai_oreo.screen.PesananSuksesFragment"
+        android:label="PesananSuksesFragment">
+
+        <argument
+            android:name="nomor"
+            app:argType="string"
+            android:defaultValue="" />
+        <action
+            android:id="@+id/action_pesananSuksesFragment_to_detailPesananFragment"
+            app:destination="@id/detailPesananFragment"
+            app:popUpTo="@id/pesananSuksesFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detailPesananFragment"
+        android:name="com.example.rai_oreo.screen.DetailPesananFragment"
+        android:label="DetailPesananFragment">
+
+        <argument
+            android:name="nomor"
+            app:argType="string"
+            android:defaultValue="" />
+        <action
+            android:id="@+id/action_detailPesananFragment_to_formPemesananFragment"
+            app:destination="@id/formPemesananFragment" />
+        <action
+            android:id="@+id/action_detailPesananFragment_to_bantuanFragment"
+            app:destination="@id/bantuanFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detailAntrianFragment"
+        android:name="com.example.rai_oreo.screen.DetailAntrianFragment"
+        android:label="DetailAntrianFragment">
+
+        <argument
+            android:name="nomor"
+            app:argType="string"
+            android:defaultValue="" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/scanQrFragment"
+        android:name="com.example.rai_oreo.screen.ScanQrFragment"
+        android:label="ScanQrFragment">
+
+        <action
+            android:id="@+id/action_scanQrFragment_to_detailPesananFragment"
+            app:destination="@id/detailPesananFragment" />
+    </fragment>
 
     <action
         android:id="@+id/action_global_home"

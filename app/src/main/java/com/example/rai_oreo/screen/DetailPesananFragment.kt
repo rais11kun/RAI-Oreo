@@ -1,18 +1,22 @@
 /**
- * Penerapan praktikum: Modul 3 (Intent data), Modul 4 (MaterialCardView), Modul 5 (Option Menu).
+ * Penerapan praktikum: Modul 3 (argumen nomor), Modul 4 (MaterialCardView), Modul 5 (Option Menu).
  */
 package com.example.rai_oreo.screen
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
-import androidx.appcompat.app.AppCompatActivity
+import android.view.ViewGroup
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.rai_oreo.R
 import com.example.rai_oreo.adapter.TimelineAdapter
-import androidx.lifecycle.lifecycleScope
 import com.example.rai_oreo.data.OrderStatus
 import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.data.remote.RemoteMapper
@@ -22,22 +26,27 @@ import com.example.rai_oreo.databinding.ActivityDetailPesananBinding
 import com.example.rai_oreo.util.Badge
 import kotlinx.coroutines.launch
 
-class DetailPesananActivity : AppCompatActivity() {
+class DetailPesananFragment : Fragment() {
 
-    companion object {
-        const val EXTRA_NOMOR = "nomor"
-    }
+    private var _binding: ActivityDetailPesananBinding? = null
+    private val binding get() = _binding!!
 
-    private lateinit var binding: ActivityDetailPesananBinding
     private var nomor = ""
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityDetailPesananBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityDetailPesananBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        nomor = intent.getStringExtra(EXTRA_NOMOR).orEmpty()
-        binding.toolbar.setNavigationOnClickListener { finish() }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        nomor = requireArguments().getString("nomor").orEmpty()
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.toolbar.setOnMenuItemClickListener { item: MenuItem ->
             when (item.itemId) {
                 R.id.menu_share -> {
@@ -49,7 +58,7 @@ class DetailPesananActivity : AppCompatActivity() {
                     true
                 }
                 R.id.menu_help -> {
-                    startActivity(Intent(this, BantuanActivity::class.java))
+                    findNavController().navigate(R.id.action_detailPesananFragment_to_bantuanFragment)
                     true
                 }
                 else -> false
@@ -65,7 +74,7 @@ class DetailPesananActivity : AppCompatActivity() {
     private fun tampilkan() {
         val order = SimperRepository.orderByNumber(nomor)
         if (order == null) {
-            finish()
+            findNavController().navigateUp()
             return
         }
 
@@ -93,13 +102,13 @@ class DetailPesananActivity : AppCompatActivity() {
 
         binding.tvTotal.text = order.total.toRupiah()
 
-        binding.rvTimeline.layoutManager = LinearLayoutManager(this)
+        binding.rvTimeline.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTimeline.adapter = TimelineAdapter(order.timeline)
 
         val aktif = order.status.isActive
         binding.btnBatal.visibility = if (aktif) View.VISIBLE else View.GONE
         binding.btnBatal.setOnClickListener {
-            MaterialAlertDialogBuilder(this)
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Batalkan pesanan?")
                 .setMessage("Pesanan yang dibatalkan tidak dapat dikembalikan.")
                 .setNegativeButton("Tidak", null)
@@ -108,7 +117,7 @@ class DetailPesananActivity : AppCompatActivity() {
                     // Modul 12: sinkronkan perubahan status ke tabel pesanan.
                     val idRemote = RemoteMapper.idPesananRemote(order.nomor)
                     if (RemoteRepository.siap() && idRemote != null) {
-                        lifecycleScope.launch {
+                        viewLifecycleOwner.lifecycleScope.launch {
                             RemoteRepository.ubahStatusPesanan(idRemote, OrderStatus.DIBATALKAN.name)
                         }
                     }
@@ -117,10 +126,15 @@ class DetailPesananActivity : AppCompatActivity() {
                 .show()
         }
         binding.btnPesanLagi.setOnClickListener {
-            startActivity(
-                Intent(this, FormPemesananActivity::class.java)
-                    .putExtra("serviceId", order.serviceId)
+            findNavController().navigate(
+                R.id.action_detailPesananFragment_to_formPemesananFragment,
+                bundleOf("serviceId" to order.serviceId)
             )
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

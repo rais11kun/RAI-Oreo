@@ -3,7 +3,6 @@
  */
 package com.example.rai_oreo.fragment
 
-import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -11,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -20,9 +20,6 @@ import com.example.rai_oreo.adapter.ProdukAdapter
 import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.FragmentHomeBinding
-import com.example.rai_oreo.screen.DetailLayananActivity
-import com.example.rai_oreo.screen.DetailPesananActivity
-import com.example.rai_oreo.screen.ScanQrActivity
 import com.example.rai_oreo.util.Badge
 
 class HomeFragment : Fragment() {
@@ -43,7 +40,7 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.notifikasiFragment)
         }
         binding.ivScan.setOnClickListener {
-            startActivity(Intent(requireContext(), ScanQrActivity::class.java))
+            findNavController().navigate(R.id.action_tab_home_to_scanQrFragment)
         }
         binding.btnHero.setOnClickListener { (activity as? MainActivity)?.bukaTab(R.id.tab_katalog) }
         binding.btnPromo.setOnClickListener { (activity as? MainActivity)?.bukaTab(R.id.tab_katalog) }
@@ -118,15 +115,18 @@ class HomeFragment : Fragment() {
         )
 
         binding.cardAktif.setOnClickListener {
-            startActivity(
-                Intent(requireContext(), DetailPesananActivity::class.java)
-                    .putExtra(DetailPesananActivity.EXTRA_NOMOR, aktif.nomor)
+            findNavController().navigate(
+                R.id.action_tab_home_to_detailPesananFragment,
+                bundleOf("nomor" to aktif.nomor)
             )
         }
     }
 
     private fun bukaDetail(id: Int) {
-        startActivity(Intent(requireContext(), DetailLayananActivity::class.java).putExtra("serviceId", id))
+        findNavController().navigate(
+            R.id.action_tab_home_to_detailLayananFragment,
+            bundleOf("serviceId" to id)
+        )
     }
 
     override fun onDestroyView() {
