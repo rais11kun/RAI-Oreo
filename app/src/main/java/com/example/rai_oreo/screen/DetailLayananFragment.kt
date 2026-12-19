@@ -91,12 +91,19 @@ class DetailLayananFragment : Fragment() {
             append("Pengerjaan: ${service.estimasi} setelah desain disetujui")
         }
 
-        siapkanGaleri(listOf(service.gambar) + service.contoh)
+        // Cover dan contoh adalah data terpisah. Hilangkan duplikasi bila sumber remote
+        // masih mengirim gambar cover di daftar contoh.
+        val contohUnik = service.contoh
+            .filter { it != service.gambar }
+            .distinct()
+        val galeri = (listOf(service.gambar) + contohUnik).distinct()
+        siapkanGaleri(galeri)
 
-        binding.rvContoh.adapter = ContohAdapter(service.contoh)
-        binding.tvLihatSemua.setOnClickListener {
-            findNavController().navigate(R.id.action_detailLayananFragment_to_bantuanFragment)
-        }
+        val adaContoh = contohUnik.isNotEmpty()
+        binding.llContohHeader.visibility = if (adaContoh) View.VISIBLE else View.GONE
+        binding.rvContoh.visibility = if (adaContoh) View.VISIBLE else View.GONE
+        binding.tvLihatSemua.visibility = View.GONE
+        binding.rvContoh.adapter = ContohAdapter(contohUnik)
 
         perbaruiFavorit()
         binding.ivFavorit.setOnClickListener {
@@ -115,8 +122,11 @@ class DetailLayananFragment : Fragment() {
 
     /** Galeri foto layanan memakai ViewPager2 + deretan titik indikator. */
     private fun siapkanGaleri(gambar: List<Int>) {
-        jumlahGaleri = gambar.size
-        binding.pagerGaleri.adapter = GaleriAdapter(gambar)
+        val gambarUnik = gambar.distinct()
+        jumlahGaleri = gambarUnik.size
+        binding.pagerGaleri.adapter = GaleriAdapter(gambarUnik)
+        binding.indikatorGaleri.visibility =
+            if (jumlahGaleri > 1) View.VISIBLE else View.GONE
 
         binding.indikatorGaleri.removeAllViews()
         titik.clear()

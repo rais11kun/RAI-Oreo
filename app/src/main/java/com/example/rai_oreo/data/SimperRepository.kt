@@ -196,6 +196,7 @@ object SimperRepository {
     }
 
     fun addService(nama: String, kategori: String, harga: Int, satuan: String, deskripsi: String): Service {
+        val images = ServiceImageCatalog.forService(nama, kategori)
         val service = Service(
             id = (services.maxOfOrNull { it.id } ?: 0) + 1,
             nama = nama,
@@ -208,8 +209,8 @@ object SimperRepository {
             estimasi = "1 - 2 hari",
             bahan = listOf("Flexi 440 gr", "Vinyl", "Backlite"),
             finishing = listOf("Mata Ayam", "Tanpa Finishing"),
-            gambar = R.drawable.produk_banner,
-            contoh = listOf(R.drawable.contoh_banner_1, R.drawable.contoh_banner_2),
+            gambar = images.cover,
+            contoh = images.examples,
         )
         services.add(service)
         return service
@@ -279,12 +280,22 @@ val demoUsers = listOf(
 )
 
 private fun mockServices(): List<Service> {
-    val bannerContoh = listOf(
-        R.drawable.contoh_banner_1,
-        R.drawable.contoh_banner_2,
-        R.drawable.contoh_banner_3,
-        R.drawable.contoh_banner_4,
-    )
+    fun images(nama: String, kategori: String) =
+        ServiceImageCatalog.forService(nama, kategori)
+
+    val bannerImages = images("Banner", "Banner")
+    val spandukImages = images("Spanduk", "Spanduk")
+    val stikerImages = images("Stiker", "Stiker")
+    val undanganImages = images("Undangan", "Lainnya")
+    val idCardImages = images("ID Card", "ID Card")
+    val notaImages = images("Nota", "Lainnya")
+    val kemasanImages = images("Kemasan Custom", "Lainnya")
+    val merchandiseImages = images("Merchandise", "Lainnya")
+    val rollBannerImages = images("Roll Banner", "Banner")
+    val neonBoxImages = images("Neon Box", "Lainnya")
+    val stempelImages = images("Stempel", "Lainnya")
+    val gantunganImages = images("Gantungan Kunci", "Lainnya")
+
     return listOf(
         Service(
             id = 1,
@@ -298,8 +309,8 @@ private fun mockServices(): List<Service> {
             estimasi = "1 - 2 hari",
             bahan = listOf("Flexi 440 gr", "Vinyl", "Backlite"),
             finishing = listOf("Mata Ayam", "Tanpa Finishing", "Jahit Keliling"),
-            gambar = R.drawable.produk_banner,
-            contoh = bannerContoh,
+            gambar = bannerImages.cover,
+            contoh = bannerImages.examples,
             populer = true,
         ),
         Service(
@@ -314,8 +325,8 @@ private fun mockServices(): List<Service> {
             estimasi = "1 - 2 hari",
             bahan = listOf("Flexi 280 gr", "Flexi 340 gr", "Flexi 440 gr"),
             finishing = listOf("Mata Ayam", "Tanpa Finishing", "Jahit Keliling"),
-            gambar = R.drawable.produk_spanduk,
-            contoh = listOf(bannerContoh[1], bannerContoh[2], bannerContoh[0], bannerContoh[3]),
+            gambar = spandukImages.cover,
+            contoh = spandukImages.examples,
             populer = true,
         ),
         Service(
@@ -330,8 +341,8 @@ private fun mockServices(): List<Service> {
             estimasi = "1 hari",
             bahan = listOf("Vinyl", "Chromo", "Transparan"),
             finishing = listOf("Cutting", "Tanpa Cutting", "Laminasi Doff"),
-            gambar = R.drawable.produk_stiker,
-            contoh = listOf(bannerContoh[3], bannerContoh[0], bannerContoh[2], bannerContoh[1]),
+            gambar = stikerImages.cover,
+            contoh = stikerImages.examples,
             populer = true,
         ),
         Service(
@@ -346,8 +357,8 @@ private fun mockServices(): List<Service> {
             estimasi = "2 - 3 hari",
             bahan = listOf("Art Paper 250 gr", "Concorde", "Ivory"),
             finishing = listOf("Hot Print", "Tanpa Finishing", "Emboss"),
-            gambar = R.drawable.produk_undangan,
-            contoh = listOf(bannerContoh[3], bannerContoh[1], bannerContoh[2], bannerContoh[0]),
+            gambar = undanganImages.cover,
+            contoh = undanganImages.examples,
             populer = true,
         ),
         Service(
@@ -362,8 +373,8 @@ private fun mockServices(): List<Service> {
             estimasi = "1 - 2 hari",
             bahan = listOf("PVC 0.8 mm", "PVC 1 mm", "Art Carton"),
             finishing = listOf("Laminasi Glossy", "Tanpa Finishing", "Lubang Lanyard"),
-            gambar = R.drawable.produk_idcard,
-            contoh = listOf(bannerContoh[0], bannerContoh[2], bannerContoh[3], bannerContoh[1]),
+            gambar = idCardImages.cover,
+            contoh = idCardImages.examples,
         ),
         Service(
             id = 6,
@@ -377,8 +388,8 @@ private fun mockServices(): List<Service> {
             estimasi = "2 hari",
             bahan = listOf("NCR 2 ply", "NCR 3 ply", "HVS 70 gr"),
             finishing = listOf("Lem", "Tanpa Finishing", "Nomor Urut"),
-            gambar = R.drawable.produk_nota,
-            contoh = listOf(bannerContoh[2], bannerContoh[3], bannerContoh[1], bannerContoh[0]),
+            gambar = notaImages.cover,
+            contoh = notaImages.examples,
         ),
         Service(
             id = 7,
@@ -392,8 +403,8 @@ private fun mockServices(): List<Service> {
             estimasi = "3 - 4 hari",
             bahan = listOf("Ivory 250 gr", "Kraft", "Duplex"),
             finishing = listOf("Laminasi Doff", "Tanpa Finishing", "Spot UV"),
-            gambar = R.drawable.produk_kemasan,
-            contoh = listOf(bannerContoh[3], bannerContoh[0], bannerContoh[1], bannerContoh[2]),
+            gambar = kemasanImages.cover,
+            contoh = kemasanImages.examples,
         ),
         Service(
             id = 8,
@@ -407,8 +418,8 @@ private fun mockServices(): List<Service> {
             estimasi = "2 - 3 hari",
             bahan = listOf("Cotton Combed 30s", "Cotton Combed 24s", "Polyester"),
             finishing = listOf("Sablon", "DTF", "Bordir"),
-            gambar = R.drawable.produk_merchandise,
-            contoh = listOf(bannerContoh[1], bannerContoh[2], bannerContoh[0], bannerContoh[3]),
+            gambar = merchandiseImages.cover,
+            contoh = merchandiseImages.examples,
         ),
         Service(
             id = 9,
@@ -422,8 +433,8 @@ private fun mockServices(): List<Service> {
             estimasi = "2 hari",
             bahan = listOf("Flexi China", "Flexi Korea", "Backlite"),
             finishing = listOf("Stand Aluminium", "Tanpa Stand"),
-            gambar = R.drawable.produk_rollbanner,
-            contoh = listOf(bannerContoh[0], bannerContoh[3], bannerContoh[2], bannerContoh[1]),
+            gambar = rollBannerImages.cover,
+            contoh = rollBannerImages.examples,
         ),
         Service(
             id = 10,
@@ -437,8 +448,8 @@ private fun mockServices(): List<Service> {
             estimasi = "4 - 6 hari",
             bahan = listOf("Acrylic 3 mm", "Acrylic 5 mm", "Galvalum"),
             finishing = listOf("LED Module", "Tanpa Lampu", "Frame Aluminium"),
-            gambar = R.drawable.produk_neonbox,
-            contoh = listOf(bannerContoh[2], bannerContoh[0], bannerContoh[1], bannerContoh[3]),
+            gambar = neonBoxImages.cover,
+            contoh = neonBoxImages.examples,
         ),
         Service(
             id = 11,
@@ -452,8 +463,8 @@ private fun mockServices(): List<Service> {
             estimasi = "1 hari",
             bahan = listOf("Flash Stamp", "Wooden", "Self Inking"),
             finishing = listOf("Tinta Hitam", "Tinta Biru", "Tinta Merah"),
-            gambar = R.drawable.produk_stempel,
-            contoh = listOf(bannerContoh[3], bannerContoh[1], bannerContoh[0], bannerContoh[2]),
+            gambar = stempelImages.cover,
+            contoh = stempelImages.examples,
         ),
         Service(
             id = 12,
@@ -467,8 +478,8 @@ private fun mockServices(): List<Service> {
             estimasi = "2 - 3 hari",
             bahan = listOf("Akrilik 3 mm", "Resin", "Karet"),
             finishing = listOf("Rantai", "Tanpa Rantai", "Ring Besi"),
-            gambar = R.drawable.produk_gantungan,
-            contoh = listOf(bannerContoh[0], bannerContoh[2], bannerContoh[3], bannerContoh[1]),
+            gambar = gantunganImages.cover,
+            contoh = gantunganImages.examples,
         ),
     )
 }

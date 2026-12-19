@@ -10,6 +10,7 @@ import com.example.rai_oreo.data.Order
 import com.example.rai_oreo.data.OrderEvent
 import com.example.rai_oreo.data.OrderStatus
 import com.example.rai_oreo.data.Service
+import com.example.rai_oreo.data.ServiceImageCatalog
 
 object RemoteMapper {
 
@@ -29,23 +30,26 @@ object RemoteMapper {
     }
 
     // --------------------------------------------------------------- layanan
-    fun keService(dto: LayananDto): Service = Service(
-        id = (dto.id ?: 0L).toInt(),
-        nama = dto.nama,
-        kategori = dto.kategori,
-        hargaMulai = dto.hargaMulai,
-        satuan = dto.satuan,
-        deskripsi = dto.deskripsi.orEmpty(),
-        rating = 4.8,
-        jumlahPesanan = 0,
-        estimasi = dto.estimasi.orEmpty().ifBlank { "1 - 2 hari" },
-        bahan = dto.bahan.orEmpty().ifEmpty { listOf("Flexi 440 gr") },
-        finishing = dto.finishing.orEmpty().ifEmpty { listOf("Mata Ayam") },
-        gambar = gambarUntuk(dto.kategori, dto.nama),
-        contoh = contohUntuk(dto.kategori, dto.nama),
-        populer = false,
-        aktif = dto.aktif,
-    )
+    fun keService(dto: LayananDto): Service {
+        val images = ServiceImageCatalog.forService(dto.nama, dto.kategori)
+        return Service(
+            id = (dto.id ?: 0L).toInt(),
+            nama = dto.nama,
+            kategori = dto.kategori,
+            hargaMulai = dto.hargaMulai,
+            satuan = dto.satuan,
+            deskripsi = dto.deskripsi.orEmpty(),
+            rating = 4.8,
+            jumlahPesanan = 0,
+            estimasi = dto.estimasi.orEmpty().ifBlank { "1 - 2 hari" },
+            bahan = dto.bahan.orEmpty().ifEmpty { listOf("Flexi 440 gr") },
+            finishing = dto.finishing.orEmpty().ifEmpty { listOf("Mata Ayam") },
+            gambar = images.cover,
+            contoh = images.examples,
+            populer = false,
+            aktif = dto.aktif,
+        )
+    }
 
     fun keDaftarService(daftar: List<LayananDto>): List<Service> {
         idLayanan.clear()
@@ -96,7 +100,7 @@ object RemoteMapper {
             nomor = dto.nomor.orEmpty(),
             serviceId = (dto.layananId ?: 0L).toInt(),
             serviceNama = layanan?.nama ?: "Layanan",
-            gambar = layanan?.gambar ?: R.drawable.produk_banner,
+            gambar = layanan?.gambar ?: R.drawable.produk_lainnya,
             ukuran = dto.ukuran.orEmpty().ifBlank { "-" },
             jumlah = dto.jumlah,
             bahan = dto.bahan.orEmpty().ifBlank { "-" },
@@ -149,102 +153,6 @@ object RemoteMapper {
         val b = bagian[1].toIntOrNull() ?: return bersih
         val hari = bagian[2].trimStart('0').ifBlank { "0" }
         return "$hari ${bulan.getOrElse(b - 1) { bagian[1] }} ${bagian[0]}"
-    }
-
-    private fun gambarUntuk(kategori: String, nama: String): Int {
-        val teks = "$kategori $nama".lowercase()
-        return when {
-            teks.contains("spanduk") -> R.drawable.produk_spanduk
-            teks.contains("stiker") -> R.drawable.produk_stiker
-            teks.contains("kartu") || teks.contains("nama") -> R.drawable.produk_idcard
-            teks.contains("nota") -> R.drawable.produk_nota
-            teks.contains("undangan") -> R.drawable.produk_undangan
-            teks.contains("neon") -> R.drawable.produk_neonbox
-            teks.contains("roll") -> R.drawable.produk_rollbanner
-            teks.contains("gantungan") -> R.drawable.produk_gantungan
-            teks.contains("kemasan") -> R.drawable.produk_kemasan
-            teks.contains("stempel") -> R.drawable.produk_stempel
-            teks.contains("merch") -> R.drawable.produk_merchandise
-            else -> R.drawable.produk_banner
-        }
-    }
-    /** Contoh galeri: gambar layanan itu sendiri + 3 variasi dari drawable yang sudah ada. */
-    private fun contohUntuk(kategori: String, nama: String): List<Int> {
-        val utama = gambarUntuk(kategori, nama)
-        return when (utama) {
-            R.drawable.produk_spanduk -> listOf(
-                R.drawable.produk_spanduk,
-                R.drawable.produk_banner,
-                R.drawable.produk_rollbanner,
-                R.drawable.contoh_banner_2,
-            )
-            R.drawable.produk_stiker -> listOf(
-                R.drawable.produk_stiker,
-                R.drawable.produk_idcard,
-                R.drawable.produk_kemasan,
-                R.drawable.produk_merchandise,
-            )
-            R.drawable.produk_idcard -> listOf(
-                R.drawable.produk_idcard,
-                R.drawable.produk_stiker,
-                R.drawable.produk_kemasan,
-                R.drawable.produk_nota,
-            )
-            R.drawable.produk_nota -> listOf(
-                R.drawable.produk_nota,
-                R.drawable.produk_stiker,
-                R.drawable.produk_kemasan,
-                R.drawable.produk_undangan,
-            )
-            R.drawable.produk_undangan -> listOf(
-                R.drawable.produk_undangan,
-                R.drawable.produk_nota,
-                R.drawable.produk_stiker,
-                R.drawable.produk_kemasan,
-            )
-            R.drawable.produk_kemasan -> listOf(
-                R.drawable.produk_kemasan,
-                R.drawable.produk_stiker,
-                R.drawable.produk_idcard,
-                R.drawable.produk_nota,
-            )
-            R.drawable.produk_merchandise -> listOf(
-                R.drawable.produk_merchandise,
-                R.drawable.produk_stiker,
-                R.drawable.produk_kemasan,
-                R.drawable.produk_idcard,
-            )
-            R.drawable.produk_rollbanner -> listOf(
-                R.drawable.produk_rollbanner,
-                R.drawable.produk_banner,
-                R.drawable.produk_spanduk,
-                R.drawable.produk_neonbox,
-            )
-            R.drawable.produk_neonbox -> listOf(
-                R.drawable.produk_neonbox,
-                R.drawable.produk_idcard,
-                R.drawable.produk_rollbanner,
-                R.drawable.produk_banner,
-            )
-            R.drawable.produk_gantungan -> listOf(
-                R.drawable.produk_gantungan,
-                R.drawable.produk_idcard,
-                R.drawable.produk_stiker,
-                R.drawable.produk_merchandise,
-            )
-            R.drawable.produk_stempel -> listOf(
-                R.drawable.produk_stempel,
-                R.drawable.produk_nota,
-                R.drawable.produk_idcard,
-                R.drawable.produk_undangan,
-            )
-            else -> listOf(
-                R.drawable.produk_banner,
-                R.drawable.produk_spanduk,
-                R.drawable.produk_rollbanner,
-                R.drawable.contoh_banner_1,
-            )
-        }
     }
 
 }

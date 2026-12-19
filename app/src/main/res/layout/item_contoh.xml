@@ -15,6 +15,6 @@
         android:layout_height="match_parent"
         android:contentDescription="Contoh hasil cetak"
         android:scaleType="centerCrop"
-        android:src="@drawable/contoh_banner_1" />
+        android:src="@drawable/galeri_banner_1" />
 
 </com.google.android.material.card.MaterialCardView>
