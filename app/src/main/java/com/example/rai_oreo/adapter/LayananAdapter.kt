@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rai_oreo.data.Service
+import com.example.rai_oreo.data.ServiceImageLoader
 import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.ItemLayananBinding
 
@@ -23,7 +24,7 @@ class LayananAdapter(
         val service = daftar[position]
         val b = holder.binding
 
-        b.ivGambar.setImageResource(service.gambar)
+        ServiceImageLoader.load(b.ivGambar, service.gambarUrl, service.gambar)
         b.tvNama.text = service.nama
         b.tvDetail.text = "${service.kategori} · ${service.hargaMulai.toRupiah()} / ${service.satuan}"
 

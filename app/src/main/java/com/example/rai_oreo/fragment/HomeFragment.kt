@@ -12,12 +12,19 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rai_oreo.MainActivity
 import com.example.rai_oreo.R
 import com.example.rai_oreo.adapter.ProdukAdapter
 import com.example.rai_oreo.data.SimperRepository
+import com.example.rai_oreo.data.ServiceImageLoader
+import com.example.rai_oreo.data.Role
+import com.example.rai_oreo.data.remote.PesananDto
+import com.example.rai_oreo.data.remote.RemoteMapper
+import com.example.rai_oreo.data.remote.RemoteRepository
+import kotlinx.coroutines.launch
 import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.FragmentHomeBinding
 import com.example.rai_oreo.util.Badge
@@ -54,6 +61,7 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         tampilkanPesananAktif()
+        muatPesananDariServer()
         val belumDibaca = SimperRepository.unreadNotifications
         binding.tvBadge.visibility = if (belumDibaca > 0) View.VISIBLE else View.GONE
         binding.tvBadge.text = belumDibaca.toString()
@@ -92,6 +100,32 @@ class HomeFragment : Fragment() {
         binding.rvPopuler.adapter = ProdukAdapter(populer, horizontal = true) { bukaDetail(it.id) }
     }
 
+    private fun muatPesananDariServer() {
+        if (!RemoteRepository.siap()) return
+        val user = SimperRepository.currentUser ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val hasil: Result<List<PesananDto>> = if (user.role == Role.PELANGGAN) {
+                val userId = RemoteRepository.cariPengguna(user.email).getOrNull()?.id
+                if (userId.isNullOrBlank()) {
+                    Result.failure(IllegalStateException("ID akun tidak ditemukan di Supabase"))
+                } else {
+                    RemoteRepository.daftarPesananPengguna(userId)
+                }
+            } else {
+                RemoteRepository.daftarPesanan()
+            }
+            hasil.onSuccess { daftar ->
+                val mapped = RemoteMapper.keDaftarOrder(
+                    daftar = daftar,
+                    daftarLayanan = SimperRepository.services,
+                    namaPelanggan = user.nama,
+                )
+                SimperRepository.gantiPesanan(mapped)
+                if (_binding != null) tampilkanPesananAktif()
+            }
+        }
+    }
+
     private fun tampilkanPesananAktif() {
         val aktif = SimperRepository.activeOrders.firstOrNull()
 
@@ -104,7 +138,7 @@ class HomeFragment : Fragment() {
         binding.cardAktif.visibility = View.VISIBLE
         binding.cardKosong.visibility = View.GONE
 
-        binding.ivAktifGambar.setImageResource(aktif.gambar)
+        ServiceImageLoader.load(binding.ivAktifGambar, aktif.gambarUrl, aktif.gambar)
         binding.tvAktifNomor.text = aktif.nomor
         binding.tvAktifLayanan.text = "${aktif.serviceNama} ${aktif.ukuran}"
         Badge.status(binding.tvAktifStatus, aktif.status)

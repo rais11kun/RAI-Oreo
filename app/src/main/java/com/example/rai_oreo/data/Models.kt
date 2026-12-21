@@ -61,6 +61,8 @@ data class Service(
     val contoh: List<Int>,
     val populer: Boolean = false,
     val aktif: Boolean = true,
+    /** URL gambar khusus dari Supabase Storage; null berarti gunakan gambar bawaan aplikasi. */
+    val gambarUrl: String? = null,
 )
 
 data class Order(
@@ -80,6 +82,8 @@ data class Order(
     val desainNama: String = "",
     val desainUkuran: String = "",
     val timeline: List<OrderEvent> = emptyList(),
+    /** URL gambar layanan saat pesanan dibuat. */
+    val gambarUrl: String? = null,
 )
 
 data class AppNotification(

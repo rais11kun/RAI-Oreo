@@ -1,7 +1,3 @@
-/**
- * Penerapan praktikum: Modul 2 (komponen input & event listener), Modul 3 (Intent),
- * Modul 6 (SharedPreferences sesi), Modul 11 (tampilan sheet + gradien mengikuti desain Compose).
- */
 package com.example.rai_oreo
 
 import android.content.Intent
@@ -12,14 +8,18 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.rai_oreo.data.CredentialVault
 import com.example.rai_oreo.data.Prefs
 import com.example.rai_oreo.data.SimperRepository
+import com.example.rai_oreo.data.remote.RemoteMapper
+import com.example.rai_oreo.data.remote.RemoteRepository
 import com.example.rai_oreo.databinding.ActivityLoginBinding
 import com.example.rai_oreo.util.Biometric
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
-
     private lateinit var binding: ActivityLoginBinding
     private var sandiTerlihat = false
 
@@ -28,26 +28,22 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.etEmail.setText(Prefs.email(this))
+        val emailHint = Prefs.email(this).ifBlank { CredentialVault.emailHint(this) }
+        binding.etEmail.setText(emailHint)
         binding.cbIngat.isChecked = Prefs.ingat(this)
 
         binding.btnMasuk.setOnClickListener { masuk() }
         binding.ivTogglePassword.setOnClickListener { alihkanSandi() }
         binding.btnSidikJari.setOnClickListener { sidikJari() }
         binding.btnGoogle.setOnClickListener {
-            tampilkanCatatan("Masuk dengan Google memerlukan konfigurasi OAuth. Gunakan email demo untuk sekarang.")
+            tampilkanCatatan("Masuk dengan Google belum dikonfigurasi. Gunakan email dan password akun SIMPER-NRA.")
         }
-        binding.tvDaftar.setOnClickListener {
-            startActivity(Intent(this, RegisterActivity::class.java))
-        }
-        binding.tvLupa.setOnClickListener {
-            startActivity(Intent(this, LupaPasswordActivity::class.java))
-        }
+        binding.tvDaftar.setOnClickListener { startActivity(Intent(this, RegisterActivity::class.java)) }
+        binding.tvLupa.setOnClickListener { startActivity(Intent(this, LupaPasswordActivity::class.java)) }
 
         siapkanSidikJari()
     }
 
-    /** Menampilkan/menyembunyikan isi password (ikon mata). */
     private fun alihkanSandi() {
         sandiTerlihat = !sandiTerlihat
         val posisi = binding.etPassword.selectionEnd
@@ -64,29 +60,32 @@ class LoginActivity : AppCompatActivity() {
             if (sandiTerlihat) "Sembunyikan password" else "Tampilkan password"
     }
 
-    /** Menyesuaikan tombol sidik jari dengan ketersediaan sensor pada perangkat. */
     private fun siapkanSidikJari() {
-        val tersedia = Biometric.tersedia(this)
+        val perangkatSiap = Biometric.tersedia(this)
+        val kredensialAda = CredentialVault.tersedia(this)
+        val aktif = perangkatSiap && kredensialAda && Prefs.run { this@LoginActivity.sidikJari }
+        binding.btnSidikJari.isEnabled = aktif
+        binding.btnSidikJari.alpha = if (aktif) 1f else 0.55f
         binding.btnSidikJari.setBackgroundResource(
-            if (tersedia) R.drawable.bg_btn_fingerprint else R.drawable.bg_btn_fingerprint_off
+            if (aktif) R.drawable.bg_btn_fingerprint else R.drawable.bg_btn_fingerprint_off
         )
         binding.ivSidik.imageTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(this, if (tersedia) R.color.blue else R.color.muted)
+            ContextCompat.getColor(this, if (aktif) R.color.blue else R.color.muted)
         )
         binding.tvSidik.setTextColor(
-            ContextCompat.getColor(this, if (tersedia) R.color.primary_dark else R.color.muted)
+            ContextCompat.getColor(this, if (aktif) R.color.primary_dark else R.color.muted)
         )
-        binding.tvBioNote.text = if (tersedia) {
-            "Tempelkan sidik jari pada sensor untuk masuk lebih cepat"
-        } else {
-            "Fingerprint belum tersedia di perangkat ini"
+        binding.tvBioNote.text = when {
+            !perangkatSiap -> "Biometrik belum diaktifkan pada perangkat ini"
+            !Prefs.run { this@LoginActivity.sidikJari } -> "Aktifkan login biometrik melalui Pengaturan"
+            !kredensialAda -> "Login dengan email/password dan centang Ingat Saya untuk mengaktifkan biometrik"
+            else -> "Gunakan biometrik perangkat untuk masuk kembali"
         }
     }
 
     private fun masuk() {
         val email = binding.etEmail.text?.toString().orEmpty().trim()
         val password = binding.etPassword.text?.toString().orEmpty()
-
         tampilkanCatatan(null)
         binding.tvEmailError.visibility = View.GONE
         binding.tvPasswordError.visibility = View.GONE
@@ -105,39 +104,98 @@ class LoginActivity : AppCompatActivity() {
             binding.boxPassword.setBackgroundResource(R.drawable.bg_input_error)
             return
         }
+        if (!RemoteRepository.siap()) {
+            tampilkanCatatan("Koneksi Supabase belum dikonfigurasi. Periksa local.properties lalu build ulang aplikasi.")
+            return
+        }
 
-        SimperRepository.login(email, password)
-            .onSuccess { user ->
-                Prefs.simpanSesi(this, user.email, user.nama, binding.cbIngat.isChecked)
-                bukaBeranda()
-            }
-            .onFailure { error ->
-                binding.tvPasswordError.text = error.message ?: "Email atau password salah"
-                binding.tvPasswordError.visibility = View.VISIBLE
-                binding.boxPassword.setBackgroundResource(R.drawable.bg_input_error)
-            }
+        setLoading(true)
+        lifecycleScope.launch {
+            RemoteRepository.masuk(email, password)
+                .onSuccess { dto ->
+                    val user = RemoteMapper.keUser(dto)
+                    SimperRepository.applyAuthenticatedUser(user)
+                    Prefs.simpanSesi(this@LoginActivity, user.email, user.nama, binding.cbIngat.isChecked)
+                    if (Prefs.run { this@LoginActivity.sidikJari } && binding.cbIngat.isChecked) {
+                        runCatching { CredentialVault.simpan(this@LoginActivity, email, password) }
+                            .onFailure { tampilkanCatatan("Login berhasil, tetapi penyimpanan biometrik gagal: ${it.message}") }
+                    } else {
+                        CredentialVault.hapus(this@LoginActivity)
+                    }
+                    bukaBeranda()
+                }
+                .onFailure { error ->
+                    binding.tvPasswordError.text = pesanError(error)
+                    binding.tvPasswordError.visibility = View.VISIBLE
+                    binding.boxPassword.setBackgroundResource(R.drawable.bg_input_error)
+                }
+            setLoading(false)
+        }
     }
 
     private fun sidikJari() {
         if (!Biometric.tersedia(this)) {
             MaterialAlertDialogBuilder(this)
-                .setTitle("Sidik jari belum tersedia")
-                .setMessage("Perangkat ini belum memiliki sensor sidik jari yang aktif. Silakan masuk dengan email dan password.")
+                .setTitle("Biometrik belum tersedia")
+                .setMessage("Aktifkan metode biometrik pada pengaturan perangkat, lalu coba lagi.")
                 .setPositiveButton("Mengerti", null)
                 .show()
+            return
+        }
+        if (!CredentialVault.tersedia(this)) {
+            Toast.makeText(this, "Login dengan email dan password terlebih dahulu.", Toast.LENGTH_LONG).show()
             return
         }
         Biometric.minta(
             activity = this,
             onSukses = {
-                SimperRepository.loginWithBiometric()
-                Prefs.simpanSesi(this, Prefs.email(this), Prefs.nama(this), true)
-                bukaBeranda()
+                val credentials = runCatching { CredentialVault.baca(this) }.getOrElse {
+                    Toast.makeText(this, it.message ?: "Kredensial biometrik tidak tersedia", Toast.LENGTH_LONG).show()
+                    siapkanSidikJari()
+                    return@minta
+                }
+                if (credentials == null) {
+                    Toast.makeText(this, "Silakan login dengan password untuk mengaktifkan kembali biometrik.", Toast.LENGTH_LONG).show()
+                    siapkanSidikJari()
+                    return@minta
+                }
+                setLoading(true)
+                lifecycleScope.launch {
+                    RemoteRepository.masuk(credentials.email, credentials.password)
+                        .onSuccess { dto ->
+                            val user = RemoteMapper.keUser(dto)
+                            SimperRepository.applyAuthenticatedUser(user)
+                            Prefs.simpanSesi(this@LoginActivity, user.email, user.nama, true)
+                            bukaBeranda()
+                        }
+                        .onFailure { error ->
+                            CredentialVault.hapus(this@LoginActivity)
+                            tampilkanCatatan("Sesi tidak dapat dipulihkan: ${pesanError(error)}. Silakan login dengan password.")
+                            siapkanSidikJari()
+                        }
+                    setLoading(false)
+                }
             },
             onGagal = { pesan ->
-                Toast.makeText(this, pesan, Toast.LENGTH_SHORT).show()
+                if (pesan.isNotBlank()) Toast.makeText(this, pesan, Toast.LENGTH_SHORT).show()
             },
         )
+    }
+
+    private fun pesanError(error: Throwable): String {
+        val raw = error.message.orEmpty()
+        return when {
+            raw.contains("401") || raw.contains("403") -> "Email atau password salah, atau akses database ditolak."
+            raw.contains("Unable to resolve host", true) || raw.contains("timeout", true) -> "Tidak dapat terhubung ke Supabase. Periksa koneksi internet."
+            raw.isBlank() -> "Login gagal. Periksa email, password, dan koneksi internet."
+            else -> raw
+        }
+    }
+
+    private fun setLoading(loading: Boolean) {
+        binding.btnMasuk.isEnabled = !loading
+        binding.btnSidikJari.isEnabled = !loading && Biometric.tersedia(this) && CredentialVault.tersedia(this)
+        binding.tvMasuk.text = if (loading) "Memeriksa..." else "Masuk"
     }
 
     private fun tampilkanCatatan(teks: String?) {

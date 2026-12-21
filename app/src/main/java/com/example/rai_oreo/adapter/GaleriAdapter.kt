@@ -7,9 +7,13 @@ package com.example.rai_oreo.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.example.rai_oreo.data.ServiceImageLoader
 import com.example.rai_oreo.databinding.ItemGaleriBinding
 
-class GaleriAdapter(private val daftar: List<Int>) : RecyclerView.Adapter<GaleriAdapter.VH>() {
+class GaleriAdapter(
+    private val daftar: List<Int>,
+    private val coverUrl: String? = null,
+) : RecyclerView.Adapter<GaleriAdapter.VH>() {
 
     inner class VH(val binding: ItemGaleriBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -17,7 +21,12 @@ class GaleriAdapter(private val daftar: List<Int>) : RecyclerView.Adapter<Galeri
         VH(ItemGaleriBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        holder.binding.ivGaleri.setImageResource(daftar[position])
+        val image = daftar[position]
+        ServiceImageLoader.load(
+            holder.binding.ivGaleri,
+            if (position == 0) coverUrl else null,
+            image,
+        )
     }
 
     override fun getItemCount(): Int = daftar.size

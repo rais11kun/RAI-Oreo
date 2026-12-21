@@ -1,20 +1,19 @@
-/**
- * Penerapan praktikum: Modul 6 - Splash Screen: Activity pembuka dengan Handler 1500 ms lalu Intent ke layar berikutnya.
- * Modul 11 - gerbang onboard screen: ViewPager2 hanya muncul sekali setelah splash.
- */
 package com.example.rai_oreo
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
-import com.example.rai_oreo.data.Prefs
+import androidx.lifecycle.lifecycleScope
 import com.example.rai_oreo.data.SimperRepository
+import com.example.rai_oreo.data.Prefs
+import com.example.rai_oreo.data.remote.RemoteMapper
+import com.example.rai_oreo.data.remote.RemoteRepository
 import com.example.rai_oreo.databinding.ActivitySplashBinding
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class SplashActivity : AppCompatActivity() {
-
     private lateinit var binding: ActivitySplashBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,20 +22,25 @@ class SplashActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         Prefs.tambahPeluncuran(this)
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            val email = Prefs.email(this)
-            val punyaSesi = Prefs.ingat(this) && email.isNotEmpty()
-            if (punyaSesi) SimperRepository.masukSebagai(email)
-
-            // Modul 11: onboarding (ViewPager2) tampil sekali sebelum login.
-            val tujuan = when {
-                !Prefs.onboardingSelesai(this) -> OnboardingActivity::class.java
-                SimperRepository.currentUser != null -> MainActivity::class.java
-                else -> LoginActivity::class.java
+        lifecycleScope.launch {
+            delay(900)
+            // Muat katalog backend sebelum pengguna membuka katalog/pemesanan.
+            // Timeout menjaga splash tidak tertahan lama ketika jaringan tidak tersedia.
+            val daftar = withTimeoutOrNull(6_000) {
+                if (RemoteRepository.siap()) RemoteRepository.daftarLayanan().getOrNull() else null
             }
-            startActivity(Intent(this, tujuan))
+            if (!daftar.isNullOrEmpty()) {
+                val services = RemoteMapper.keDaftarService(daftar)
+                if (services.isNotEmpty()) SimperRepository.gantiLayanan(services)
+            }
+
+            val tujuan = if (com.example.rai_oreo.data.Prefs.onboardingSelesai(this@SplashActivity)) {
+                LoginActivity::class.java
+            } else {
+                OnboardingActivity::class.java
+            }
+            startActivity(Intent(this@SplashActivity, tujuan))
             finish()
-        }, 1500)
+        }
     }
 }

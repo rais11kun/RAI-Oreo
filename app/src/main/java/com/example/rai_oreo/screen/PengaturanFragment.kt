@@ -11,6 +11,7 @@ import android.widget.CompoundButton
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.rai_oreo.data.Prefs
+import com.example.rai_oreo.data.CredentialVault
 import com.example.rai_oreo.databinding.ActivityPengaturanBinding
 import com.example.rai_oreo.util.Biometric
 
@@ -31,9 +32,9 @@ class PengaturanFragment : Fragment() {
 
         val sidikTersedia = Biometric.tersedia(requireContext())
         binding.tvStatusSidik.text = if (sidikTersedia) {
-            "Tersedia di perangkat ini"
+            "Biometrik tersedia di perangkat ini"
         } else {
-            "Perangkat tidak mendukung sidik jari"
+            "Perangkat tidak mendukung autentikasi biometrik"
         }
 
         binding.swNotif.isChecked = Prefs.run { requireContext().notifPesanan }
@@ -49,6 +50,7 @@ class PengaturanFragment : Fragment() {
         }
         binding.swSidik.setOnCheckedChangeListener { _: CompoundButton, checked: Boolean ->
             Prefs.run { requireContext().sidikJari = checked }
+            if (!checked) CredentialVault.hapus(requireContext())
         }
 
         binding.tvVersi.text = "SIMPER-NRA Mobile v1.0.0 · ${Prefs.tambahPeluncuran(requireContext())} peluncuran"

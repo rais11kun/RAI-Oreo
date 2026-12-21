@@ -33,7 +33,7 @@ object Prefs {
 
     fun nama(context: Context): String = prefs(context).getString(KEY_NAMA, "") ?: ""
 
-    fun ingat(context: Context): Boolean = prefs(context).getBoolean(KEY_INGAT, false)
+    fun ingat(context: Context): Boolean = prefs(context).getBoolean(KEY_INGAT, true)
 
     var Context.sidikJari: Boolean
         get() = prefs(this).getBoolean(KEY_SIDIK, true)

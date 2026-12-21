@@ -151,7 +151,7 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:background="@drawable/bg_tile_green"
-                            android:contentDescription="Sidik jari"
+                            android:contentDescription="Biometrik"
                             android:padding="9dp"
                             android:src="@drawable/ic_lock"
                             app:tint="@color/green" />
@@ -166,7 +166,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Login sidik jari"
+                                android:text="Login biometrik"
                                 android:textAppearance="@style/TextApp.Label" />
 
                             <TextView

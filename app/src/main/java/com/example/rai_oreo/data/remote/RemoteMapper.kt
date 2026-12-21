@@ -11,6 +11,8 @@ import com.example.rai_oreo.data.OrderEvent
 import com.example.rai_oreo.data.OrderStatus
 import com.example.rai_oreo.data.Service
 import com.example.rai_oreo.data.ServiceImageCatalog
+import com.example.rai_oreo.data.User
+import com.example.rai_oreo.data.Role
 
 object RemoteMapper {
 
@@ -29,13 +31,46 @@ object RemoteMapper {
         if (!nomor.isNullOrBlank() && id != null) idPesanan[nomor] = id
     }
 
+
+    /** Mengubah profil Supabase menjadi model pengguna yang dipakai seluruh UI. */
+    fun keUser(dto: PenggunaDto): User {
+        val role = when (dto.role?.lowercase()) {
+            "karyawan" -> Role.KARYAWAN
+            "pemilik" -> Role.PEMILIK
+            else -> Role.PELANGGAN
+        }
+        return User(
+            id = dto.id?.hashCode() ?: dto.email.hashCode(),
+            nama = dto.nama,
+            email = dto.email,
+            telepon = dto.telepon.orEmpty(),
+            role = role,
+        )
+    }
+
+    // Kategori kanonis disamakan dengan SimperRepository.mockServices() pada proyek utama.
+    private fun kategoriUtama(nama: String, kategoriRemote: String): String {
+        val kunci = nama.trim().lowercase().replace(Regex("[^a-z0-9]"), "")
+        return when (kunci) {
+            "banner", "rollbanner" -> "Banner"
+            "spanduk" -> "Spanduk"
+            "stiker" -> "Stiker"
+            "idcard" -> "ID Card"
+            "undangan", "nota", "kemasancustom", "merchandise",
+            "neonbox", "stempel", "gantungankunci" -> "Lainnya"
+            else -> kategoriRemote.trim().ifBlank { "Lainnya" }
+        }
+    }
+
     // --------------------------------------------------------------- layanan
     fun keService(dto: LayananDto): Service {
         val images = ServiceImageCatalog.forService(dto.nama, dto.kategori)
         return Service(
             id = (dto.id ?: 0L).toInt(),
             nama = dto.nama,
-            kategori = dto.kategori,
+            // Pertahankan pengelompokan kategori yang dipakai mockServices() pada proyek utama.
+            // Nilai kategori lama di database (mis. "Cetak") tidak boleh membuat chip kosong.
+            kategori = kategoriUtama(dto.nama, dto.kategori),
             hargaMulai = dto.hargaMulai,
             satuan = dto.satuan,
             deskripsi = dto.deskripsi.orEmpty(),
@@ -46,8 +81,10 @@ object RemoteMapper {
             finishing = dto.finishing.orEmpty().ifEmpty { listOf("Mata Ayam") },
             gambar = images.cover,
             contoh = images.examples,
-            populer = false,
+            // Pertahankan sorotan layanan yang memang sudah ditandai pada UI awal.
+            populer = dto.nama in setOf("Banner", "Spanduk", "Stiker", "Undangan"),
             aktif = dto.aktif,
+            gambarUrl = dto.gambarUrl?.takeIf { it.isNotBlank() },
         )
     }
 
@@ -66,12 +103,14 @@ object RemoteMapper {
         harga: Int,
         satuan: String,
         deskripsi: String,
+        gambarUrl: String? = null,
     ): LayananDto = LayananDto(
         nama = nama,
         kategori = kategori,
         hargaMulai = harga,
         satuan = satuan,
         deskripsi = deskripsi,
+        gambarUrl = gambarUrl,
     )
 
     fun dtoUbah(
@@ -81,6 +120,8 @@ object RemoteMapper {
         harga: Int,
         satuan: String,
         deskripsi: String,
+        gambarUrl: String? = null,
+        aktif: Boolean = true,
     ): LayananDto = LayananDto(
         id = idLayananRemote(idLokal),
         nama = nama,
@@ -88,6 +129,8 @@ object RemoteMapper {
         hargaMulai = harga,
         satuan = satuan,
         deskripsi = deskripsi,
+        gambarUrl = gambarUrl,
+        aktif = aktif,
     )
 
     // --------------------------------------------------------------- pesanan
@@ -113,6 +156,7 @@ object RemoteMapper {
             desainNama = dto.desainNama.orEmpty(),
             desainUkuran = dto.desainUkuran.orEmpty(),
             timeline = timeline(status, tanggal),
+            gambarUrl = layanan?.gambarUrl,
         )
     }
 

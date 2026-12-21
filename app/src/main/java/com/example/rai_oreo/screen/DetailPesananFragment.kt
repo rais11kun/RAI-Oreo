@@ -19,6 +19,7 @@ import com.example.rai_oreo.R
 import com.example.rai_oreo.adapter.TimelineAdapter
 import com.example.rai_oreo.data.OrderStatus
 import com.example.rai_oreo.data.SimperRepository
+import com.example.rai_oreo.data.ServiceImageLoader
 import com.example.rai_oreo.data.remote.RemoteMapper
 import com.example.rai_oreo.data.remote.RemoteRepository
 import com.example.rai_oreo.data.toRupiah
@@ -87,7 +88,7 @@ class DetailPesananFragment : Fragment() {
             langkah = order.status.step.coerceAtLeast(0),
         )
 
-        binding.ivGambar.setImageResource(order.gambar)
+        ServiceImageLoader.load(binding.ivGambar, order.gambarUrl, order.gambar)
 
         binding.tvDetail.text = buildString {
             appendLine("Layanan: ${order.serviceNama}")

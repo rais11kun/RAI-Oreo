@@ -304,6 +304,7 @@
                     android:focusable="true">
 
                     <TextView
+                        android:id="@+id/tvMasuk"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:fontFamily="@font/poppins_semibold"
@@ -380,7 +381,7 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- sidik jari -->
+                <!-- autentikasi biometrik perangkat -->
                 <LinearLayout
                     android:id="@+id/btnSidikJari"
                     android:layout_width="match_parent"
@@ -396,7 +397,7 @@
                         android:id="@+id/ivSidik"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:contentDescription="Sidik jari"
+                        android:contentDescription="Biometrik perangkat"
                         android:src="@drawable/ic_fingerprint"
                         app:tint="@color/blue" />
 
@@ -406,7 +407,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:fontFamily="@font/poppins_semibold"
-                        android:text="Masuk dengan Fingerprint"
+                        android:text="Masuk dengan Biometrik"
                         android:textColor="@color/primary_dark"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -418,7 +419,7 @@
                     android:layout_marginTop="6dp"
                     android:fontFamily="@font/poppins_regular"
                     android:gravity="center"
-                    android:text="Fingerprint belum tersedia di perangkat ini"
+                    android:text="Biometrik belum tersedia di perangkat ini"
                     android:textColor="@color/muted"
                     android:textSize="10sp" />
 

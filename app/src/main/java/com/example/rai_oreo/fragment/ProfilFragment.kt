@@ -70,7 +70,7 @@ class ProfilFragment : Fragment() {
         isi += "Lainnya"
         isi += MenuProfil("Notifikasi", "Info status dan promo", R.drawable.ic_bell, "notif")
         isi += MenuProfil(
-            "Pengaturan", "Notifikasi dan login sidik jari", R.drawable.ic_settings, "pengaturan",
+            "Pengaturan", "Notifikasi dan login biometrik perangkat", R.drawable.ic_settings, "pengaturan",
             R.color.orange_dark, R.drawable.bg_tile_orange,
         )
         isi += MenuProfil(

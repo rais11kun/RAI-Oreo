@@ -22,6 +22,7 @@ interface SupabaseApi {
     suspend fun tambahPengguna(
         @Body body: RegisterRequest,
         @Header("Prefer") prefer: String = "return=representation",
+        @Query("select") select: String = "id,nama,email,telepon,role,created_at",
     ): List<PenggunaDto>
 
     /** Login sederhana: cari user dengan email + password yang cocok. */
@@ -29,13 +30,32 @@ interface SupabaseApi {
     suspend fun cariPengguna(
         @Query("email") emailFilter: String,
         @Query("password") passwordFilter: String,
-        @Query("select") select: String = "*",
+        @Query("select") select: String = "id,nama,email,telepon,role,created_at",
     ): List<PenggunaDto>
 
     @GET("rest/v1/users")
     suspend fun penggunaByEmail(
         @Query("email") emailFilter: String,
-        @Query("select") select: String = "*",
+        @Query("select") select: String = "id,nama,email,telepon,role,created_at",
+    ): List<PenggunaDto>
+
+    /** Memperbarui profil berdasarkan email lama agar perubahan email tetap dapat dilakukan. */
+    @PATCH("rest/v1/users")
+    suspend fun ubahPengguna(
+        @Query("email") emailFilter: String,
+        @Body body: UpdateProfileRequest,
+        @Header("Prefer") prefer: String = "return=representation",
+        @Query("select") select: String = "id,nama,email,telepon,role,created_at",
+    ): List<PenggunaDto>
+
+    /** Mengubah password hanya jika email dan password lama cocok dengan satu baris akun. */
+    @PATCH("rest/v1/users")
+    suspend fun ubahPassword(
+        @Query("email") emailFilter: String,
+        @Query("password") passwordFilter: String,
+        @Body body: UpdatePasswordRequest,
+        @Header("Prefer") prefer: String = "return=representation",
+        @Query("select") select: String = "id,nama,email,telepon,role,created_at",
     ): List<PenggunaDto>
 
     // ----------------------------------------------------------- layanan
@@ -72,6 +92,14 @@ interface SupabaseApi {
     // ----------------------------------------------------------- pesanan
     @GET("rest/v1/pesanan")
     suspend fun daftarPesanan(
+        @Query("select") select: String = "*",
+        @Query("order") order: String = "id.desc",
+    ): List<PesananDto>
+
+    /** Daftar pesanan milik satu akun pelanggan (menghindari mengambil pesanan akun lain). */
+    @GET("rest/v1/pesanan")
+    suspend fun daftarPesananPengguna(
+        @Query("user_id") userIdFilter: String,
         @Query("select") select: String = "*",
         @Query("order") order: String = "id.desc",
     ): List<PesananDto>

@@ -12,7 +12,6 @@ data class PenggunaDto(
     val id: String? = null,
     val nama: String,
     val email: String,
-    val password: String? = null,
     val telepon: String? = null,
     val role: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
@@ -27,6 +26,18 @@ data class RegisterRequest(
     val role: String = "pelanggan",
 )
 
+/** Payload untuk memperbarui profil pada tabel public.users. */
+data class UpdateProfileRequest(
+    val nama: String,
+    val email: String,
+    val telepon: String? = null,
+)
+
+/** Payload untuk memperbarui password pada skema demo public.users. */
+data class UpdatePasswordRequest(
+    val password: String,
+)
+
 /** Satu baris tabel `layanan`. */
 data class LayananDto(
     val id: Long? = null,
@@ -39,6 +50,8 @@ data class LayananDto(
     val bahan: List<String>? = null,
     val finishing: List<String>? = null,
     val aktif: Boolean = true,
+    // URL gambar dari Supabase Storage; nullable agar 12 layanan bawaan tetap kompatibel.
+    @SerializedName("gambar_url") val gambarUrl: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
 )
 

@@ -26,6 +26,7 @@ object RemoteRepository {
     }
 
     suspend fun masuk(email: String, password: String): Result<PenggunaDto> = runCatching {
+        require(email.isNotBlank() && password.isNotBlank()) { "Email dan password wajib diisi" }
         SupabaseClient.api()
             .cariPengguna("eq.$email", "eq.$password")
             .firstOrNull()
@@ -34,6 +35,38 @@ object RemoteRepository {
 
     suspend fun cariPengguna(email: String): Result<PenggunaDto?> = runCatching {
         SupabaseClient.api().penggunaByEmail("eq.$email").firstOrNull()
+    }
+
+    /** Simpan perubahan profil ke Supabase, lalu kembalikan baris yang diperbarui. */
+    suspend fun ubahProfil(
+        emailLama: String,
+        nama: String,
+        emailBaru: String,
+        telepon: String,
+    ): Result<PenggunaDto> = runCatching {
+        require(emailLama.isNotBlank()) { "Email akun tidak ditemukan" }
+        require(nama.isNotBlank()) { "Nama wajib diisi" }
+        require(emailBaru.isNotBlank()) { "Email wajib diisi" }
+        SupabaseClient.api().ubahPengguna(
+            emailFilter = "eq.$emailLama",
+            body = UpdateProfileRequest(nama, emailBaru, telepon),
+        ).firstOrNull() ?: error("Profil tidak diperbarui. Periksa akun atau email yang digunakan.")
+    }
+
+    /** Verifikasi password lama di database sebelum menyimpan password baru. */
+    suspend fun ubahPassword(
+        email: String,
+        passwordLama: String,
+        passwordBaru: String,
+    ): Result<PenggunaDto> = runCatching {
+        require(email.isNotBlank()) { "Email akun tidak ditemukan" }
+        require(passwordLama.isNotBlank()) { "Password lama wajib diisi" }
+        require(passwordBaru.length >= 6) { "Password baru minimal 6 karakter" }
+        SupabaseClient.api().ubahPassword(
+            emailFilter = "eq.$email",
+            passwordFilter = "eq.$passwordLama",
+            body = UpdatePasswordRequest(passwordBaru),
+        ).firstOrNull() ?: error("Password lama tidak sesuai atau akun tidak ditemukan")
     }
 
     // ----------------------------------------------------------- layanan
@@ -59,8 +92,18 @@ object RemoteRepository {
         SupabaseClient.api().daftarPesanan()
     }
 
+    suspend fun daftarPesananPengguna(userId: String): Result<List<PesananDto>> = runCatching {
+        require(userId.isNotBlank()) { "ID pengguna tidak valid" }
+        SupabaseClient.api().daftarPesananPengguna("eq.$userId")
+    }
+
     suspend fun tambahPesanan(pesanan: PesananDto): Result<PesananDto> = runCatching {
-        SupabaseClient.api().tambahPesanan(pesanan).first()
+        require(!pesanan.userId.isNullOrBlank()) { "ID pengguna tidak boleh kosong" }
+        require(pesanan.layananId != null && pesanan.layananId > 0L) { "ID layanan tidak valid" }
+        require(pesanan.jumlah > 0) { "Jumlah pesanan harus lebih dari nol" }
+        val hasil = SupabaseClient.api().tambahPesanan(pesanan).firstOrNull()
+            ?: error("Supabase tidak mengembalikan data pesanan setelah INSERT")
+        hasil
     }
 
     suspend fun ubahPesanan(id: Long, pesanan: PesananDto): Result<PesananDto> = runCatching {

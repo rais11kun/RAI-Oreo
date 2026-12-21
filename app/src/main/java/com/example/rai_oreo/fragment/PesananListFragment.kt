@@ -19,7 +19,9 @@ import com.example.rai_oreo.adapter.PesananAdapter
 import com.example.rai_oreo.data.Order
 import com.example.rai_oreo.data.OrderStatus
 import com.example.rai_oreo.data.Prefs
+import com.example.rai_oreo.data.Role
 import com.example.rai_oreo.data.SimperRepository
+import com.example.rai_oreo.data.remote.PesananDto
 import com.example.rai_oreo.data.remote.RemoteMapper
 import com.example.rai_oreo.data.remote.RemoteRepository
 import com.example.rai_oreo.databinding.FragmentPesananListBinding
@@ -70,25 +72,35 @@ class PesananListFragment : Fragment() {
             tampilkan()
             return
         }
-        lifecycleScope.launch {
-            RemoteRepository.daftarPesanan()
-                .onSuccess { daftar ->
-                    val lokal = RemoteMapper.keDaftarOrder(
-                        daftar = daftar,
-                        daftarLayanan = SimperRepository.services,
-                        namaPelanggan = Prefs.nama(requireContext()),
-                    )
-                    SimperRepository.gantiPesanan(lokal)
-                    tampilkan()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val currentUser = SimperRepository.currentUser
+            val hasil: Result<List<PesananDto>> = if (currentUser?.role == Role.PELANGGAN) {
+                val userId = RemoteRepository.cariPengguna(currentUser.email).getOrNull()?.id
+                if (userId.isNullOrBlank()) {
+                    Result.failure(IllegalStateException("ID akun tidak ditemukan di Supabase"))
+                } else {
+                    RemoteRepository.daftarPesananPengguna(userId)
                 }
-                .onFailure {
-                    Toast.makeText(
-                        requireContext(),
-                        "Gagal memuat pesanan dari server, memakai data lokal",
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                    tampilkan()
-                }
+            } else {
+                RemoteRepository.daftarPesanan()
+            }
+
+            hasil.onSuccess { daftar ->
+                val lokal = RemoteMapper.keDaftarOrder(
+                    daftar = daftar,
+                    daftarLayanan = SimperRepository.services,
+                    namaPelanggan = currentUser?.nama ?: Prefs.nama(requireContext()),
+                )
+                SimperRepository.gantiPesanan(lokal)
+                tampilkan()
+            }.onFailure { error ->
+                Toast.makeText(
+                    requireContext(),
+                    "Gagal memuat pesanan Supabase: ${error.message ?: "kesalahan tidak diketahui"}",
+                    Toast.LENGTH_SHORT,
+                ).show()
+                tampilkan()
+            }
         }
     }
 

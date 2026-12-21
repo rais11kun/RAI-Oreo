@@ -11,7 +11,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.viewpager2.widget.ViewPager2
 import com.example.rai_oreo.adapter.OnboardingAdapter
 import com.example.rai_oreo.data.Prefs
-import com.example.rai_oreo.data.SimperRepository
 import com.example.rai_oreo.databinding.ActivityOnboardingBinding
 
 class OnboardingActivity : AppCompatActivity() {
@@ -66,14 +65,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun selesai() {
         Prefs.setOnboardingSelesai(this)
-        val email = Prefs.email(this)
-        if (Prefs.ingat(this) && email.isNotEmpty()) SimperRepository.masukSebagai(email)
-        val tujuan = if (SimperRepository.currentUser != null) {
-            MainActivity::class.java
-        } else {
-            LoginActivity::class.java
-        }
-        startActivity(Intent(this, tujuan))
+        startActivity(Intent(this, LoginActivity::class.java))
         finish()
     }
 }

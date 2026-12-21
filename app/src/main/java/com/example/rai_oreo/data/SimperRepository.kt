@@ -31,42 +31,11 @@ object SimperRepository {
     val unreadNotifications: Int
         get() = notifications.count { !it.dibaca }
 
-    fun login(email: String, password: String): Result<User> {
-        val user = demoUsers.firstOrNull { it.email.equals(email.trim(), ignoreCase = true) }
-            ?: return Result.failure(IllegalArgumentException("Email belum terdaftar"))
-        if (password.length < 4) return Result.failure(IllegalArgumentException("Password minimal 4 karakter"))
+    /** Mengisi pengguna aktif dari hasil autentikasi server. */
+    fun applyAuthenticatedUser(user: User) {
         currentUser = user
-        return Result.success(user)
-    }
-
-    fun masukSebagai(email: String): User? {
-        val user = demoUsers.firstOrNull { it.email.equals(email.trim(), ignoreCase = true) } ?: return null
-        currentUser = user
-        return user
-    }
-
-    fun loginWithBiometric(): Result<User> {
-        val user = currentUser ?: demoUsers.first()
-        currentUser = user
-        return Result.success(user)
-    }
-
-    fun register(nama: String, email: String, telepon: String, password: String): Result<User> {
-        if (nama.isBlank() || email.isBlank() || telepon.isBlank() || password.isBlank()) {
-            return Result.failure(IllegalArgumentException("Semua data wajib diisi"))
-        }
-        if (!email.contains("@")) return Result.failure(IllegalArgumentException("Format email tidak valid"))
-        if (password.length < 6) return Result.failure(IllegalArgumentException("Password minimal 6 karakter"))
-        val user = User(
-            id = demoUsers.size + 1,
-            nama = nama.trim(),
-            email = email.trim(),
-            telepon = telepon.trim(),
-            role = Role.PELANGGAN,
-            alamat = "Pekanbaru",
-        )
-        currentUser = user
-        return Result.success(user)
+        // Jangan tampilkan riwayat pesanan contoh milik akun demo setelah login server.
+        orders.clear()
     }
 
     fun logout() {
@@ -125,6 +94,7 @@ object SimperRepository {
             pelanggan = currentUser?.nama ?: "Rais Wirdiyan",
             desainNama = desainNama,
             desainUkuran = desainUkuran,
+            gambarUrl = service.gambarUrl,
             timeline = listOf(
                 OrderEvent("Pesanan Masuk", "12 Sep 2026 • 10:30", "Pesanan berhasil dibuat", true),
                 OrderEvent("Sedang Design", "-", "Menunggu tim desain", false),
@@ -251,33 +221,6 @@ object SimperRepository {
     }
 }
 
-val demoUsers = listOf(
-    User(
-        id = 1,
-        nama = "Rais Wirdiyan",
-        email = "rais@simpernra.id",
-        telepon = "0812 3456 7890",
-        role = Role.PELANGGAN,
-        alamat = "Jl. Sekolah Ujung No. 106, Pekanbaru",
-        bergabung = "Sep 2026",
-    ),
-    User(
-        id = 2,
-        nama = "Anugrah Ghani",
-        email = "karyawan@simpernra.id",
-        telepon = "0813 4455 6677",
-        role = Role.KARYAWAN,
-        alamat = "Pekanbaru",
-    ),
-    User(
-        id = 3,
-        nama = "Cinta Dwi Arianti",
-        email = "pemilik@simpernra.id",
-        telepon = "0811 2233 4455",
-        role = Role.PEMILIK,
-        alamat = "Pekanbaru",
-    ),
-)
 
 private fun mockServices(): List<Service> {
     fun images(nama: String, kategori: String) =

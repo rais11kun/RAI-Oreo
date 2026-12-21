@@ -28,6 +28,7 @@ import com.example.rai_oreo.data.OrderDraft
 import com.example.rai_oreo.data.Prefs
 import com.example.rai_oreo.data.Service
 import com.example.rai_oreo.data.SimperRepository
+import com.example.rai_oreo.data.ServiceImageLoader
 import com.example.rai_oreo.data.remote.PesananDto
 import com.example.rai_oreo.data.remote.RemoteMapper
 import com.example.rai_oreo.data.remote.RemoteRepository
@@ -95,7 +96,7 @@ class FormPemesananFragment : Fragment() {
     }
 
     private fun siapkanRingkasanLayanan() {
-        binding.ivLayanan.setImageResource(service.gambar)
+        ServiceImageLoader.load(binding.ivLayanan, service.gambarUrl, service.gambar)
         binding.tvLayanan.text = service.nama
         binding.tvHargaSatuan.text = "${service.hargaMulai.toRupiah()} / ${service.satuan}"
 
@@ -300,7 +301,7 @@ class FormPemesananFragment : Fragment() {
     }
 
     private fun isiKonfirmasi() {
-        binding.ivKonfirmasiLayanan.setImageResource(service.gambar)
+        ServiceImageLoader.load(binding.ivKonfirmasiLayanan, service.gambarUrl, service.gambar)
         binding.tvKonfirmasiLayanan.text = service.nama
         binding.tvUkuranInfo.text = "${binding.etLebar.text} x ${binding.etTinggi.text} m"
         binding.tvJumlahInfo.text = "$jumlah pcs"
@@ -325,47 +326,68 @@ class FormPemesananFragment : Fragment() {
     }
 
     private fun buatPesanan() {
-        // Modul 12: bila Supabase aktif, pesanan dibuat di tabel pesanan lebih dulu
-        // (nomor #ORD diisi trigger), lalu dicatat di cache lokal agar alur tetap sama.
         if (!RemoteRepository.siap()) {
-            simpanLokal(null)
+            Toast.makeText(requireContext(), "Supabase belum terhubung. Pesanan belum disimpan.", Toast.LENGTH_LONG).show()
             return
         }
 
         binding.btnLanjut.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            val email = Prefs.email(requireContext())
-            val idPengguna = runCatching {
-                RemoteRepository.cariPengguna(email).getOrNull()?.id
-            }.getOrNull()
+            val proses = runCatching {
+                val email = SimperRepository.currentUser?.email
+                    ?: Prefs.email(requireContext()).takeIf { it.isNotBlank() }
+                    ?: error("Sesi pengguna tidak ditemukan. Silakan login kembali.")
 
-            val dto = PesananDto(
-                userId = idPengguna,
-                layananId = RemoteMapper.idLayananRemote(service.id),
-                ukuran = OrderDraft.ukuran,
-                jumlah = OrderDraft.jumlah,
-                bahan = OrderDraft.bahan,
-                finishing = OrderDraft.finishing,
-                catatan = OrderDraft.catatan,
-                desainNama = OrderDraft.desainNama.ifBlank { "belum ada file" },
-                desainUkuran = OrderDraft.desainUkuran.ifBlank { "-" },
-                total = OrderDraft.total,
-            )
+                val pengguna = RemoteRepository.cariPengguna(email).getOrThrow()
+                    ?: error("Akun $email tidak ditemukan di database Supabase.")
+                val idPengguna = pengguna.id?.takeIf { it.isNotBlank() }
+                    ?: error("ID pengguna tidak tersedia di database.")
 
-            RemoteRepository.tambahPesanan(dto)
-                .onSuccess { hasil ->
-                    RemoteMapper.catatPesanan(hasil.nomor, hasil.id)
-                    simpanLokal(hasil.nomor)
-                }
-                .onFailure { error ->
-                    _binding?.btnLanjut?.isEnabled = true
+                // Ambil katalog aktual agar layanan_id selalu menggunakan ID database,
+                // bukan ID mock/local yang kebetulan sama.
+                val daftarRemote = RemoteRepository.daftarLayanan().getOrThrow()
+                val layananRemote = daftarRemote.firstOrNull {
+                    it.nama.trim().equals(service.nama.trim(), ignoreCase = true)
+                } ?: error("Layanan '${service.nama}' belum tersedia di database. Muat ulang katalog.")
+                val idLayanan = layananRemote.id
+                    ?: error("ID layanan '${service.nama}' tidak valid di database.")
+
+                val dto = PesananDto(
+                    userId = idPengguna,
+                    layananId = idLayanan,
+                    ukuran = OrderDraft.ukuran,
+                    jumlah = OrderDraft.jumlah,
+                    bahan = OrderDraft.bahan,
+                    finishing = OrderDraft.finishing,
+                    catatan = OrderDraft.catatan,
+                    desainNama = OrderDraft.desainNama.ifBlank { "belum ada file" },
+                    desainUkuran = OrderDraft.desainUkuran.ifBlank { "-" },
+                    total = OrderDraft.total,
+                )
+                RemoteRepository.tambahPesanan(dto).getOrThrow()
+            }
+
+            proses.onSuccess { hasil ->
+                if (hasil.id == null || hasil.nomor.isNullOrBlank()) {
                     Toast.makeText(
                         requireContext(),
-                        "Gagal menyimpan ke server: ${error.message}",
+                        "Server menerima respons tanpa ID/nomor pesanan. Periksa tabel pesanan sebelum mengulang agar tidak terjadi duplikasi.",
                         Toast.LENGTH_LONG,
                     ).show()
-                    simpanLokal(null)
+                    _binding?.btnLanjut?.isEnabled = true
+                    return@onSuccess
                 }
+                RemoteMapper.catatPesanan(hasil.nomor, hasil.id)
+                simpanLokal(hasil.nomor)
+            }.onFailure { error ->
+                _binding?.btnLanjut?.isEnabled = true
+                Toast.makeText(
+                    requireContext(),
+                    "Pesanan belum tersimpan ke Supabase: ${error.message ?: "Kesalahan tidak diketahui"}",
+                    Toast.LENGTH_LONG,
+                ).show()
+                // Jangan membuat pesanan lokal atau menampilkan halaman sukses saat server gagal.
+            }
         }
     }
 

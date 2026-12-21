@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import com.example.rai_oreo.data.Order
+import com.example.rai_oreo.data.ServiceImageLoader
 import com.example.rai_oreo.data.toRupiah
 import com.example.rai_oreo.databinding.ItemPesananBinding
 import com.example.rai_oreo.util.Badge
@@ -49,7 +50,7 @@ class PesananAdapter(
         val b = holder.binding
         val order = getItem(position)
 
-        b.ivGambar.setImageResource(order.gambar)
+        ServiceImageLoader.load(b.ivGambar, order.gambarUrl, order.gambar)
         b.tvNomor.text = order.nomor
         b.tvLayanan.text = "${order.serviceNama} · ${order.ukuran} · ${order.jumlah} pcs"
         b.tvTanggal.text = order.tanggal

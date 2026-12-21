@@ -38,9 +38,14 @@ create table if not exists public.layanan (
     estimasi    text,
     bahan       text[]      not null default '{}',
     finishing   text[]      not null default '{}',
+    gambar_url  text,
     aktif       boolean     not null default true,
     created_at  timestamptz not null default now()
 );
+
+-- Kompatibilitas untuk database lama yang sudah memiliki tabel layanan.
+alter table public.layanan
+    add column if not exists gambar_url text;
 
 -- ------------------------------------------------------------------ TABEL 3
 -- pesanan : transaksi pelanggan terhadap sebuah layanan (topik CRUD ke-2)
@@ -153,3 +158,7 @@ where u.email = 'rais@simpernra.id' and l.nama = 'Spanduk'
 -- select * from public.users;
 -- select * from public.layanan order by id;
 -- select * from public.pesanan order by id;
+
+-- Catatan gambar layanan: untuk bucket dan policy Storage jalankan
+-- supabase/SETUP-GAMBAR-LAYANAN-STORAGE.sql secara terpisah.
+-- Jangan jalankan ulang keseluruhan schema.sql pada database produksi/live.

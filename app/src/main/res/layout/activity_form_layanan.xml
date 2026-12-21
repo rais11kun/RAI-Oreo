@@ -140,6 +140,64 @@
                     android:minLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Gambar layanan"
+                android:textAppearance="@style/TextApp.BodyStrong" />
+
+            <TextView
+                android:id="@+id/tvPetunjukGambar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Pilih foto JPG, PNG, atau WebP. Maksimal 5 MB."
+                android:textAppearance="@style/TextApp.Muted" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/border"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivGambarLayanan"
+                        android:layout_width="match_parent"
+                        android:layout_height="150dp"
+                        android:contentDescription="Pratinjau gambar layanan"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/produk_lainnya"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.ImageTop" />
+
+                    <TextView
+                        android:id="@+id/tvNamaGambar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:ellipsize="middle"
+                        android:maxLines="1"
+                        android:text="Belum ada gambar dipilih"
+                        android:textAppearance="@style/TextApp.Muted" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnPilihGambar"
+                        style="@style/Widget.App.Button.SmallOutline"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="8dp"
+                        android:text="Pilih Gambar dari Galeri" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnSimpan"
                 style="@style/Widget.App.Button.Primary"

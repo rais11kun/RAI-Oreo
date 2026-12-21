@@ -97,7 +97,7 @@ class DetailLayananFragment : Fragment() {
             .filter { it != service.gambar }
             .distinct()
         val galeri = (listOf(service.gambar) + contohUnik).distinct()
-        siapkanGaleri(galeri)
+        siapkanGaleri(galeri, service.gambarUrl)
 
         val adaContoh = contohUnik.isNotEmpty()
         binding.llContohHeader.visibility = if (adaContoh) View.VISIBLE else View.GONE
@@ -121,10 +121,10 @@ class DetailLayananFragment : Fragment() {
     }
 
     /** Galeri foto layanan memakai ViewPager2 + deretan titik indikator. */
-    private fun siapkanGaleri(gambar: List<Int>) {
+    private fun siapkanGaleri(gambar: List<Int>, coverUrl: String?) {
         val gambarUnik = gambar.distinct()
         jumlahGaleri = gambarUnik.size
-        binding.pagerGaleri.adapter = GaleriAdapter(gambarUnik)
+        binding.pagerGaleri.adapter = GaleriAdapter(gambarUnik, coverUrl)
         binding.indikatorGaleri.visibility =
             if (jumlahGaleri > 1) View.VISIBLE else View.GONE
 
